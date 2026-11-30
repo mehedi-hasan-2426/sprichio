@@ -55,7 +55,11 @@ node scripts/test-server.mjs # production-route tests with synthetic sessions
    `buildLevel` in `src/content/levels/build.ts` turns each into
    `content/generated/<id>.json` with the same sections as A2 and fails on a
    wrong answer option, a gap count mismatch or a model text outside its word
-   range. B1 has 12 original topics; listening and checkpoints are not built yet.
+   range. B1 has 12 original topics and 17 grammar topics in
+   `src/content/levels/b1/grammar-*.ts`; listening and checkpoints are not built yet.
+   Lassen and the passive moved from the A2 list to B1 with their exercise IDs
+   unchanged, so saved answers still count. `/material/grammatik` asks for a level
+   first; `?level=a2` or `?level=b1` opens that level's topics.
    To add B2, create `src/content/levels/b2/`, add it to
    `src/content/levels/index.ts` and set `available: true` in `src/lib/levels.ts`.
 

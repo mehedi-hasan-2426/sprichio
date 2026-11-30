@@ -1,12 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createGrammarTopics } from "../src/content/grammar.ts";
+import { buildLevel } from "../src/content/levels/build.ts";
+import { B1 } from "../src/content/levels/b1/index.ts";
 import { parseMarks } from "../src/lib/marks.ts";
 import { gradeItem } from "../src/lib/grade.ts";
 import { emptyProgress, parseImport, recordAnswer } from "../src/lib/progress.ts";
 import { step } from "../src/lib/grade.ts";
 
-const topics = createGrammarTopics();
+const a2 = createGrammarTopics();
+const b1 = buildLevel(B1).grammar ?? [];
+const topics = [...a2, ...b1];
 const plain = (text: string) => parseMarks(text).map((part) => part.t).join("");
 
 const rank = { easy: 0, medium: 1, hard: 2 } as const;
@@ -17,8 +21,12 @@ const bySlug = (slug: string) => {
 };
 
 test("grammar catalogue has all requested topics and original graded practice", () => {
-  assert.equal(topics.length, 35);
-  assert.equal(topics.reduce((sum, topic) => sum + topic.items.length, 0), 525);
+  assert.equal(a2.length, 30);
+  assert.equal(b1.length, 17);
+  assert.equal(topics.reduce((sum, topic) => sum + topic.items.length, 0), 705);
+  assert.ok(a2.every((topic) => topic.level === "A2") && b1.every((topic) => topic.level === "B1"));
+  const slugs = topics.map((topic) => topic.slug);
+  assert.equal(new Set(slugs).size, slugs.length, "grammar slugs must be unique across levels");
   const ids = topics.flatMap((topic) => topic.items.map((item) => item.id));
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.every((id) => /^[a-z0-9-]{1,64}$/.test(id)));
@@ -27,7 +35,7 @@ test("grammar catalogue has all requested topics and original graded practice", 
   for (const topic of topics) {
     for (const level of ["easy", "medium", "hard"]) assert.equal(topic.items.filter((item) => item.difficulty === level).length, 5, `${topic.slug} ${level}`);
     assert.ok(topic.rule.length > 50);
-    if (topic.group === "Passive voice" || topic.slug === "verbs/lassen") assert.equal(topic.level, "Extension");
+    assert.doesNotMatch(`${topic.summary} ${topic.rule}`, /extension|optional/i, topic.slug);
     const order = topic.items.map((item) => rank[item.difficulty ?? "hard"]);
     assert.deepEqual(order, [...order].sort((a, b) => a - b), `${topic.slug} is not ordered easy to hard`);
     assert.deepEqual(topic.items.map((item) => item.n), topic.items.map((_, index) => index + 1));
@@ -44,6 +52,15 @@ test("existing exercise ids keep their prompts so saved progress stays valid", (
   const pronoun = item("cases/dative-pronouns", "gr-cases-dative-pronouns-9");
   assert.ok(pronoun && gradeItem(pronoun, ["Es schmeckt ihm."]).ok && gradeItem(pronoun, ["Das Essen schmeckt ihm."]).ok);
   assert.ok(pronoun && !gradeItem(pronoun, ["Es schmeckt ihn."]).ok);
+});
+
+test("lassen and the passive moved to B1 with the same exercise ids", () => {
+  const moved = ["verbs/lassen", "passive-voice/present", "passive-voice/simple-past", "passive-voice/future", "passive-voice/perfect"];
+  assert.ok(moved.every((slug) => b1.some((topic) => topic.slug === slug) && !a2.some((topic) => topic.slug === slug)));
+  const item = (slug: string, id: string) => bySlug(slug).items.find((entry) => entry.id === id);
+  assert.equal(item("passive-voice/present", "gr-passive-voice-present-1")?.prompt, "Die Tür ___ geöffnet. (Vorgangspassiv)");
+  assert.equal(item("verbs/lassen", "gr-verbs-lassen-15")?.prompt, "Ordnen Sie: ich / lasse / mir / die Haare / schneiden.");
+  assert.equal(item("passive-voice/perfect", "gr-passive-voice-perfect-10")?.difficulty, "easy");
 });
 
 test("every topic teaches with examples, a visual and common mistakes", () => {

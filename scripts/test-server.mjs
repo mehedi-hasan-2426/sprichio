@@ -65,7 +65,7 @@ try {
   assert.match(buildId, /^[A-Za-z0-9_-]{1,128}$/);
   const reading = { id: "5-lesen" };
   const vocab = { id: "1-wortschatz" };
-  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/grammatik/cases/dative", "/woche/1", `/woche/1/${reading.id}`, "/stufe/b1/1", "/stufe/b1/1/wortschatz", `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/stufe/b1/1.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
+  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/material/grammatik?level=b1", "/grammatik/cases/dative", "/grammatik/clauses/relative", "/woche/1", `/woche/1/${reading.id}`, "/stufe/b1/1", "/stufe/b1/1/wortschatz", `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/stufe/b1/1.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
   const cookie = async (overrides = {}) => {
     const token = await encode({ secret, maxAge: 8 * 60 * 60, token: { sub: "synthetic-first", email: "first@example.com", provider: "google", verified: true, signedInAt: Date.now(), ...overrides } });
     return `__Secure-next-auth.session-token=${token}`;
@@ -167,9 +167,20 @@ try {
   assert.ok(grammarHtml.includes("Dative case") && grammarHtml.includes("How it works") && grammarHtml.includes("Common mistakes"));
   assert.ok(!grammarHtml.includes("The rule in short"));
   assert.ok(!grammarHtml.includes("Week 1") && !grammarHtml.includes("of 12"));
+  const chooser = await (await request("/material/grammatik", firstCookie)).text();
+  assert.ok(chooser.includes('href="/material/grammatik?level=a2"') && chooser.includes('href="/material/grammatik?level=b1"') && !chooser.includes('href="/grammatik/'));
+  const b1Grammar = await (await request("/material/grammatik?level=b1", firstCookie)).text();
+  assert.ok(b1Grammar.includes("B1 grammar") && b1Grammar.includes('href="/grammatik/passive-voice/present"') && b1Grammar.includes('href="/grammatik/clauses/relative"'));
+  const a2Grammar = await (await request("/material/grammatik?level=a2", firstCookie)).text();
+  assert.ok(a2Grammar.includes('href="/grammatik/cases/dative"') && !a2Grammar.includes("passive-voice") && !/Extension/.test(a2Grammar));
+  const moved = await (await request("/grammatik/passive-voice/present", firstCookie)).text();
+  assert.ok(moved.includes('"level":"B1"') && !moved.includes('"level":"Extension"') && !/Optional extension/i.test(moved));
+  const badLevel = await request("/material/grammatik?level=zz", firstCookie);
+  assert.equal(badLevel.status, 307);
+  assert.equal(badLevel.headers.get("location"), "/material/grammatik");
   const planHtml = await (await request("/plan", firstCookie)).text();
   assert.ok(planHtml.includes("Your learning path") && !/12.week|Week 1/.test(planHtml));
-  console.log("PASS authenticated grammar and self-paced learning path render without a fixed-week schedule");
+  console.log("PASS authenticated grammar asks for a level first, lists A2 and B1 separately, and the self-paced learning path renders without a fixed-week schedule");
   for (const active of [firstCookie, secondCookie]) {
     const signIn = await request("/signin", active);
     assert.equal(signIn.status, 307);

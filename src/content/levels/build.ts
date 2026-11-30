@@ -1,4 +1,6 @@
 import type { Block, Category, Course, Dialogue, DialogueLine, GrammarLesson, Inline, Item, Mood, Section, SectionRole, Unit, VocabEntry } from "../../lib/types.ts";
+import { buildGrammarTopic } from "../grammar.ts";
+import type { ExtraRow, Topic } from "../grammar.ts";
 
 export type Task = [prompt: string, answer: string] | [prompt: string, options: string[], correct: number];
 export type Word = [de: string, en: string, forms: string, example: string, exampleEn: string];
@@ -19,6 +21,7 @@ export interface UnitSpec {
   checks: Task[];
   words: Word[];
   grammar: GrammarLesson;
+  related?: string[];
   exercises: Exercise[];
   reading: { title: string; text: string[]; tasks: Task[] };
   speaking: { task: string; phrases: [de: string, en: string][]; model: string[] };
@@ -27,10 +30,13 @@ export interface UnitSpec {
   shortDay: string;
 }
 
+export type GrammarSpec = Topic & { lesson: GrammarLesson; more?: ExtraRow[]; source?: string };
+
 export interface LevelSpec {
   id: string;
   rubric: Course["rubric"];
   units: UnitSpec[];
+  grammar?: GrammarSpec[];
 }
 
 export const RF = ["richtig", "falsch"];
@@ -106,7 +112,19 @@ export function buildUnit(level: string, n: number, spec: UnitSpec): { unit: Uni
 }
 
 export function buildLevel(spec: LevelSpec): Course {
+  const label = spec.id.toUpperCase();
+  const grammar = (spec.grammar ?? []).map((topic) => buildGrammarTopic(topic, label, topic.lesson, topic.more, topic.source ?? null));
+  const titles = new Map(grammar.map((topic) => [topic.slug, topic.title]));
   const built = spec.units.map((unit, k) => buildUnit(spec.id, k + 1, unit));
+  built.forEach(({ unit }, k) => {
+    const related = spec.units[k]?.related ?? [];
+    unit.grammarLinks = related.map((slug) => {
+      const title = titles.get(slug);
+      if (!title) throw new Error(`${unit.id}: unknown grammar topic ${slug}`);
+      return { slug, title };
+    });
+  });
+  const docs = grammar.length ? [{ slug: "grammatik", title: "Grammar exercises", blocks: [p(`Choose a ${label} grammar topic and practise at your own pace. Each topic explains the rule in English with translated examples, shows it in a table or diagram, lists common mistakes and ends with 15 exercises from easy to hard.`)] }] : [];
   const empty: Unit = { id: `${spec.id}-start`, title: "", intro: [], sections: [], items: {}, script: [], writing: [], notes: {}, shortDay: [] };
-  return { placement: empty, weeks: built.map((b) => b.unit), vocab: built.flatMap((b) => b.vocab), checkpoints: [], docs: [], rubric: spec.rubric, grammar: [] };
+  return { placement: empty, weeks: built.map((b) => b.unit), vocab: built.flatMap((b) => b.vocab), checkpoints: [], docs, rubric: spec.rubric, grammar };
 }
