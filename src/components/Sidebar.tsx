@@ -51,7 +51,6 @@ export function Sidebar() {
         <label className="sr-only" htmlFor="course-search">Search lessons</label>
         <input id="course-search" type="search" placeholder="Search lessons" value={term} onChange={(e) => setTerm(e.target.value)} />
         <ul className="side-top">
-          {top("/einstufung", "Placement test", "placement")}
           {top("/plan", "Learning path", "path")}
         </ul>
         <div className="side-weeks">

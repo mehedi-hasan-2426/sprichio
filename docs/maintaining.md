@@ -62,7 +62,11 @@ public configuration flags, not sessions, learner progress or course data.
 Its canonical URL is `https://sprichio.de/`; the sitemap allowlist contains only
 that URL. Robots directives supplement, never replace, access control.
 The legacy `/signin` URL redirects to the introduction; guest and Google entry
-continue to the protected `/learn` dashboard.
+continue to the protected `/learn` level home. Its switch offers A2 and B1, with
+A1 and B2 shown as coming soon. The chosen level is kept in the URL
+(`?level=a2` or `?level=b1`) and remembered in this browser; other values
+redirect to `/learn`. The former placement test route `/einstufung` redirects to
+`/learn`; saved placement answers stay in progress data and exports.
 
 The document head advertises the stable `/apple-touch-icon.png` as a square
 180-by-180 PNG favicon for search compatibility, alongside `/favicon.svg` for

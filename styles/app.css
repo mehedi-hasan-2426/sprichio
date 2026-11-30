@@ -672,6 +672,22 @@ summary { cursor: pointer; color: var(--accent); }
 .path-step:nth-child(8) { animation-delay: 280ms; } .path-step:nth-child(n+9) { animation-delay: 320ms; }
 @keyframes path-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+.level-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.25rem; }
+.level-head h1 { margin-bottom: 0.25rem; }
+.level-head p { margin: 0; }
+.level-switch { width: min(100%, 22rem); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.level-track { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint); }
+.level-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 999px; background: var(--action); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 280ms var(--ease-out); }
+.level-switch[data-level="a2"] .level-thumb { transform: translateX(100%); }
+.level-switch[data-level="b1"] .level-thumb { transform: translateX(200%); }
+.level-option { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; color: var(--fg); cursor: pointer; transition: color 200ms var(--ease-out); touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.level-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.level-option:has(input:checked) { color: var(--action-fg); }
+.level-option:has(input:disabled) { color: var(--muted); cursor: default; }
+.level-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 6px 3px var(--glow); }
+.level-name { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; line-height: 1.1; }
+.level-soon { margin-top: 2px; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase; }
+
 .flashcard, .item .feedback { animation: rise-in 200ms var(--ease-out) backwards; }
 .side-percent.started { animation: fade-in 200ms var(--ease-out); }
 .accent-heading::after { content: ""; display: block; width: 4rem; height: 3px; margin-top: 0.6rem; border-radius: 3px; background: var(--action-line); animation: line-reveal 600ms var(--ease-in-out) 150ms both; }

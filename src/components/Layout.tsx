@@ -12,7 +12,7 @@ import { RoleIcon } from "./RoleIcon.tsx";
 import type { SyncStatus } from "../lib/progress-sync.ts";
 
 const NAV = [
-  { href: "/learn", label: "Today", short: "Today", icon: "today" },
+  { href: "/learn", label: "Learn", short: "Learn", icon: "home" },
   { href: "/plan", label: "Topics", short: "Topics", icon: "path" },
   { href: "/karten", label: "Flashcards", short: "Cards", icon: "cards" },
   { href: "/artikel", label: "der/die/das", short: "Articles", icon: "article" },

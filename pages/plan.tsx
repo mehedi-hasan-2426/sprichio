@@ -13,7 +13,6 @@ import { useProgress } from "../src/state/ProgressContext.tsx";
 interface Props {
   doc: Doc;
   weeks: WeekSummary[];
-  placementIds: string[];
 }
 
 const GUIDES: [string, string][] = [
@@ -42,11 +41,9 @@ function Step({ href, status, title, detail, icon, percent }: { href: string; st
   );
 }
 
-export default function Plan({ doc, weeks, placementIds }: Props) {
+export default function Plan({ doc, weeks }: Props) {
   const { progress } = useProgress();
   const current = currentWeek(weeks, progress);
-  const placement = groupScore(progress, placementIds);
-  const placementDone = placement.done >= placement.total;
 
   const topicState = (w: WeekSummary) => {
     const all = [...Object.values(w.ids), ...Object.values(w.practice ?? {})].flat();
@@ -68,10 +65,6 @@ export default function Plan({ doc, weeks, placementIds }: Props) {
           <Link className="button" href={`/woche/${current.n}`}>Continue: {weekTitle(current.title).german}</Link>
         ) : null}
       </header>
-
-      <ol className="path">
-        <Step href="/einstufung" status={placementDone ? "done" : "todo"} title="Einstufungstest" detail="Placement test · optional starting point" icon="placement" />
-      </ol>
 
       {STAGES.map((stage) => {
         const topics = weeks.filter((w) => (stage.topics as readonly number[]).includes(w.n));
@@ -112,5 +105,5 @@ export const getServerSideProps = protect<Props>(() => {
   const course = loadCourse();
   const doc = course.docs.find((d) => d.slug === "plan");
   if (!doc) return { notFound: true };
-  return { props: { doc, weeks: weekSummaries(course), placementIds: Object.values(course.placement.items).filter((i) => i.kind !== "open" && !i.id.startsWith("p-b")).map((i) => i.id) } };
+  return { props: { doc, weeks: weekSummaries(course) } };
 });

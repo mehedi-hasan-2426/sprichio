@@ -9,7 +9,7 @@
 
 ## What's inside
 
-- A placement test, then 12 everyday topics such as daily routine, food and shopping,
+- 12 everyday topics such as daily routine, food and shopping,
   housing, health, work and travel. Each topic has vocabulary, grammar, reading,
     speaking, writing, a conversation and a review quiz.
 - 35 grammar topics with explanations, examples and graded practice.
@@ -24,8 +24,8 @@ tasks are in German. The checkpoints are self-assessment, not a certificate.
 ## Guest or account
 
 The public introduction contains an original sample exercise and does not load
-learner progress or the course. Its sitemap lists only that page. The learning
-dashboard at `/learn` and all course pages require an account or explicit guest
+learner progress or the course. Its sitemap lists only that page. The level home
+at `/learn` and all course pages require an account or explicit guest
 entry; they remain excluded from search indexing. `/signin` redirects to the
 introduction instead of showing a second entry screen.
 
