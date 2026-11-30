@@ -154,9 +154,9 @@ export function ItemView({ item }: { item: Item }) {
           {difficulty} <span className="num">{item.n}.</span> <InlineText segs={parseInline(item.prompt)} />
         </legend>
         <div className="options">
-          {item.options?.map((o) => (
+          {item.options?.map((o, index) => (
             <button key={o.key} type="button" className={values[0] === o.key ? "option selected" : "option"} aria-pressed={values[0] === o.key} disabled={done} onClick={() => answer(o.key === item.correct, [o.key])}>
-              {o.label === o.key ? o.key : `${o.key}) ${o.label}`}
+              {o.label === o.key ? o.key : `${"abcdefgh".charAt(index) || o.key}) ${o.label}`}
             </button>
           ))}
         </div>

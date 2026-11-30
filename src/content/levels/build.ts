@@ -47,13 +47,17 @@ const text = (t: string): Inline[] => [{ t }];
 const p = (t: string): Block => ({ kind: "p", text: text(t) });
 const h = (t: string): Block => ({ kind: "h", text: text(t) });
 const words = (value: string) => value.trim().split(/\s+/).length;
+const spin = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
 
 function item(id: string, n: number, group: string, task: Task, tag: Category, hint: string, rule: string): Item {
   const [prompt, answer, correct] = task;
   if (Array.isArray(answer)) {
     const display = answer[correct ?? -1];
     if (display === undefined) throw new Error(`${id}: correct option missing`);
-    return { id, n, group, prompt, kind: "choice", blanks: 0, capStart: true, options: answer.map((label, k) => ({ key: KEYS[k] ?? String(k), label })), correct: KEYS[correct ?? 0], answers: [], display, tag, hint, rule };
+    if (new Set(answer).size !== answer.length) throw new Error(`${id}: duplicate option`);
+    const shift = answer.join() === RF.join() ? 0 : spin(id) % answer.length;
+    const labels = [...answer.slice(shift), ...answer.slice(0, shift)];
+    return { id, n, group, prompt, kind: "choice", blanks: 0, capStart: true, options: labels.map((label) => ({ key: KEYS[answer.indexOf(label)] ?? label, label })), correct: KEYS[correct ?? 0], answers: [], display, tag, hint, rule };
   }
   const blanks = prompt.split("___").length - 1;
   const answers = answer.split("|").map((option) => (blanks > 1 ? option.split(" / ") : [option]));

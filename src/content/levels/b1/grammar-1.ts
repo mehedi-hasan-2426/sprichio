@@ -21,7 +21,7 @@ export const GRAMMAR_1: GrammarSpec[] = [
     ],
     more: [
       ["easy", "Die Kinder ___ durch den Garten. (laufen)", "liefen", ["laufen", "liefen", "lauften"]],
-      ["easy", "Du ___ gestern sehr müde aus. (sehen)", "sahst", ["sahst", "sahest", "sehtest"]],
+      ["easy", "Du ___ gestern sehr müde aus. (aussehen)", "sahst", ["sahst", "sahest", "sehtest"]],
       ["medium", "Ihr ___ uns den Weg zum Rathaus. (zeigen)", "zeigtet"],
       ["medium", "Niemand ___ die Antwort. (kennen)", "kannte"],
       ["hard", "Schreiben Sie im Präteritum: Er schreibt einen langen Brief.", "Er schrieb einen langen Brief."],

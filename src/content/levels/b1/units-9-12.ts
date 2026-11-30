@@ -186,9 +186,9 @@ export const UNITS_9_12: UnitSpec[] = [
       model: "Liebe Frau Brandt,\nleider kann ich morgen nicht zum Kurs kommen. Seit gestern habe ich hohes Fieber und Halsschmerzen. Meine Ärztin hat mich bis Freitag krankgeschrieben, deshalb fehle ich wahrscheinlich die ganze Woche. Das tut mir sehr leid, weil wir gerade so viel Neues lernen. Könnten Sie mir bitte die Hausaufgaben per E-Mail schicken? Dann kann ich zu Hause ein bisschen üben.\nVielen Dank und viele Grüße\nSam Novak",
     }],
     quiz: { title: "Review", tag: "VF", hint: "Check the Konjunktiv II form.", rule: "solltest · könnten · hätte · wäre · würde", tasks: [
-      ["Du ___ mehr schlafen. (sollen)", "solltest"],
-      ["Ich ___ gern heute Nachmittag einen Termin. (haben)", "hätte"],
-      ["Das ___ wirklich toll! (sein)", "wäre"],
+      ["Du ___ mehr schlafen. (sollen, Konjunktiv II)", "solltest"],
+      ["Ich ___ gern heute Nachmittag einen Termin. (haben, Konjunktiv II)", "hätte"],
+      ["Ein Wochenende am Meer? Das ___ wirklich toll! (sein, Konjunktiv II)", "wäre"],
       ["Mit Sport kann man vielen Krankheiten ___. (prevent)", "vorbeugen"],
       ["Welcher Satz ist richtig?", ["An deiner Stelle würde ich zum Arzt gehen.", "An deiner Stelle ich würde zum Arzt gehen.", "An deiner Stelle würde ich gehen zum Arzt."], 0],
       ["Was sagt man zu einer kranken Person?", ["Gute Besserung!", "Guten Appetit!", "Viel Erfolg!"], 0],
@@ -261,8 +261,8 @@ export const UNITS_9_12: UnitSpec[] = [
     reading: {
       title: "Großeltern auf Zeit",
       text: [
-        "Weil viele Familien weit weg von den Großeltern wohnen, gibt es in unserer Stadt seit drei Jahren das Projekt „Leih-Oma und Leih-Opa“. Ältere Menschen, die gern Zeit mit Kindern verbringen, treffen sich regelmäßig mit einer Familie.",
-        "Ursula Brand ist 68 und seit einem Jahr die Leih-Oma von Lina und Paul. Jeden Mittwoch holt sie die beiden vom Kindergarten ab. Dann backen sie zusammen oder gehen auf den Spielplatz.",
+        "Weil viele Familien weit weg von den Großeltern wohnen, gibt es in unserer Stadt seit drei Jahren das Projekt „Leihoma und Leihopa“. Ältere Menschen, die gern Zeit mit Kindern verbringen, treffen sich regelmäßig mit einer Familie.",
+        "Ursula Brand ist 68 und seit einem Jahr die Leihoma von Lina und Paul. Jeden Mittwoch holt sie die beiden vom Kindergarten ab. Dann backen sie zusammen oder gehen auf den Spielplatz.",
         "„Am Anfang habe ich mich gefragt, ob die Kinder mich mögen“, erzählt sie. „Heute sind sie für mich wie eigene Enkel.“ Auch die Eltern sind froh: Sie haben jetzt einen Nachmittag pro Woche, an dem sie in Ruhe arbeiten können.",
       ],
       tasks: [
