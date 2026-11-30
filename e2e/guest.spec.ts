@@ -611,3 +611,63 @@ test("topic conversation reveals lines, translates them and fits the screen", as
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   expect(await page.evaluate(() => Reflect.get(window, "conversationSpeechCalls"))).toEqual([]);
 });
+
+test("buttons keep their place under a resting pointer and answer a press", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "hover needs a fine pointer");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Start practising", exact: true });
+  await expect(button).toBeVisible();
+  await page.mouse.move(0, 0);
+  const rest = await button.boundingBox();
+  if (!rest) throw new Error("Start button has no box");
+  for (const offset of [0.5, rest.height - 0.5]) {
+    await page.mouse.move(rest.x + rest.width / 2, rest.y + offset);
+    const frames = await button.evaluate((element) => new Promise<{ y: number; height: number; hovered: boolean }[]>((resolve) => {
+      const seen: { y: number; height: number; hovered: boolean }[] = [];
+      const sample = () => {
+        const box = element.getBoundingClientRect();
+        seen.push({ y: box.y, height: box.height, hovered: element.matches(":hover") });
+        if (seen.length < 40) requestAnimationFrame(sample);
+        else resolve(seen);
+      };
+      requestAnimationFrame(sample);
+    }));
+    for (const frame of frames) {
+      expect(frame.hovered).toBe(true);
+      expect(Math.abs(frame.y - rest.y)).toBeLessThan(0.01);
+      expect(Math.abs(frame.height - rest.height)).toBeLessThan(0.01);
+    }
+  }
+  await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height / 2);
+  await page.mouse.down();
+  await expect.poll(() => button.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a)).toBeLessThan(0.99);
+  await page.mouse.up();
+});
+
+test("level slider follows the pointer through quick changes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await enterAsGuest(page);
+  const levels = page.getByRole("group", { name: "Level" });
+  const thumb = levels.locator(".level-thumb");
+  const style = await thumb.evaluate((element) => {
+    const css = getComputedStyle(element);
+    return { property: css.transitionProperty, duration: parseFloat(css.transitionDuration) * 1000 };
+  });
+  expect(style.property).toBe("transform");
+  expect(style.duration).toBeGreaterThanOrEqual(200);
+  expect(style.duration).toBeLessThanOrEqual(300);
+  const name = levels.locator(".level-name").first();
+  expect(await name.evaluate((element) => getComputedStyle(element.closest("label") ?? element).transitionDuration)).toBe(`${style.duration / 1000}s`);
+  const b1 = levels.getByRole("radio", { name: "B1", exact: true });
+  const a2 = levels.getByRole("radio", { name: "A2", exact: true });
+  const b1Label = levels.locator("label").filter({ has: page.getByRole("radio", { name: "B1", exact: true }) });
+  await b1.check();
+  await a2.check();
+  await b1.check();
+  await expect(b1).toBeChecked();
+  await expect.poll(async () => {
+    const [slider, target] = await Promise.all([thumb.boundingBox(), b1Label.boundingBox()]);
+    return slider && target ? Math.abs(slider.x - target.x) : 999;
+  }).toBeLessThan(2);
+});
