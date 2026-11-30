@@ -480,8 +480,8 @@ test("grammar asks for A2 or B1 first and labels B1 topics as B1", async ({ page
   await noHorizontalScroll(page);
 });
 
-test("grammar tables keep words readable on narrow screens", async ({ page }, testInfo) => {
-  testInfo.setTimeout(240_000);
+test("tables keep words whole on phones, tablets and desktop", async ({ page }, testInfo) => {
+  testInfo.setTimeout(480_000);
   await enterAsGuest(page);
   const routes = ["/material/grammatik"];
   for (const level of ["a2", "b1"]) {
@@ -492,9 +492,12 @@ test("grammar tables keep words readable on narrow screens", async ({ page }, te
     routes.push(list, ...lessons);
   }
   for (let topic = 1; topic <= 12; topic += 1) {
-    const grammar = (await sectionLinks(page, topic)).find((link) => /grammar|grammatik/i.test(link.text + link.href));
+    const links = await sectionLinks(page, topic);
+    const grammar = links.find((link) => /grammar|grammatik/i.test(link.text + link.href));
+    const vocab = links.find((link) => /wortschatz/i.test(link.href));
     expect(grammar, `topic ${topic} grammar section`).toBeTruthy();
-    routes.push(grammar?.href ?? `/woche/${topic}`);
+    expect(vocab, `topic ${topic} vocabulary section`).toBeTruthy();
+    routes.push(grammar?.href ?? `/woche/${topic}`, vocab?.href ?? `/woche/${topic}`, `/stufe/b1/${topic}/wortschatz`);
   }
   let foundVowelChange = false;
   if (testInfo.project.name === "mobile") {
@@ -503,7 +506,7 @@ test("grammar tables keep words readable on narrow screens", async ({ page }, te
     await noHorizontalScroll(page);
     await page.getByRole("figure", { name: "Always dative", exact: true }).screenshot({ path: testInfo.outputPath("dative-prepositions-295.png") });
   }
-  for (const width of testInfo.project.name === "mobile" ? [320, 393] : [1280]) {
+  for (const width of testInfo.project.name === "mobile" ? [320, 393] : [820, 1280]) {
     await page.setViewportSize({ width, height: 851 });
     for (const route of routes) {
       await page.goto(route);
@@ -512,7 +515,7 @@ test("grammar tables keep words readable on narrow screens", async ({ page }, te
         await expect(page.getByRole("heading", { name: "The rule in short", exact: true })).toHaveCount(0);
         await expect(page.locator(".grammar-rule")).toHaveCount(0);
       }
-      const broken = await page.locator("table:not(.vocab-table)").evaluateAll((tables) => {
+      const broken = await page.locator("table").evaluateAll((tables) => {
         const broken: string[] = [];
         for (const table of tables) {
           const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);

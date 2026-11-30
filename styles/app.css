@@ -521,8 +521,7 @@ fieldset.item { padding: 0.75rem 0; }
 .feedback.neutral { background: var(--neutral-bg); }
 
 .table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-.table-wrap td { white-space: pre-line; overflow-wrap: anywhere; }
-.table-wrap table:not(.vocab-table) td { overflow-wrap: normal; word-break: normal; }
+.table-wrap td { white-space: pre-line; overflow-wrap: break-word; }
 .difficulty { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; border: 0; border-bottom: 1px solid var(--line); padding: 0.5rem 0 1rem; margin: 0 0 1rem; }
 .difficulty legend { font-weight: 600; }
 .difficulty label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; cursor: pointer; }
@@ -598,7 +597,7 @@ summary { cursor: pointer; color: var(--accent); }
 @media (max-width: 40rem) {
   .vocab-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .vocab-table, .vocab-table tbody { display: block; }
-  .vocab-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem 1rem; border-bottom: 1px solid var(--line); padding: 1rem 0; }
+  .vocab-table tr { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 0.25rem 1rem; border-bottom: 1px solid var(--line); padding: 1rem 0; }
   .vocab-table td { border: 0; padding: 0.25rem 0; }
   .vocab-table td:first-child { font-weight: 600; }
   .vocab-table td:nth-child(3), .vocab-table td:nth-child(4) { grid-column: 1 / -1; }
@@ -645,7 +644,7 @@ summary { cursor: pointer; color: var(--accent); }
 .path-dot .role-icon { width: 26px; height: 26px; padding: 2px; color: inherit; }
 .path-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
 .path-title { font-family: var(--serif); font-weight: 600; font-size: 1.08rem; }
-.path-detail { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+.path-detail { font-size: 0.82rem; color: var(--muted); overflow-wrap: break-word; }
 .path-percent { flex: none; font-size: 0.8rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .is-done .path-dot { background: var(--ok-bg); color: var(--ok-fg); }
 .is-current .path-node { border-color: var(--action-line); box-shadow: 0 0 0 1px var(--action-line); }
