@@ -304,7 +304,8 @@ test("public intro stays still with reduced motion", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("canvas")).toHaveCount(0);
   expect(await page.locator(".landing-hero").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
-  expect(await page.locator(".landing-hero-content").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  const heroChildren = await page.locator(".landing-hero-content > *").evaluateAll((elements) => elements.map((element) => getComputedStyle(element).animationName));
+  expect(heroChildren.every((name) => name === "none")).toBe(true);
   await noHorizontalScroll(page);
 });
 
