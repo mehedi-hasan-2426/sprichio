@@ -56,7 +56,7 @@ export const UNITS_1_4: UnitSpec[] = [
       { title: "Put the verb in the Präteritum", tag: "VF", hint: "Regular: stem + -te-. Irregular: new stem, no ending for ich and er/sie/es.", rule: "ich machte · er ging · wir dachten", tasks: [
         ["Letzten Sommer ___ wir zwei Wochen in Italien. (sein)", "waren"],
         ["Als Kind ___ ich jeden Tag Fußball. (spielen)", "spielte"],
-        ["Gestern ___ sie den Bus um acht. (nehmen)", "nahm"],
+        ["Gestern ___ sie den Bus um acht. (nehmen)", "nahm|nahmen"],
         ["___ du keine Zeit? (haben)", "Hattest"],
         ["Wir ___ lange an dich. (denken)", "dachten"],
       ] },
@@ -94,7 +94,7 @@ export const UNITS_1_4: UnitSpec[] = [
     quiz: { title: "Review", tag: "VF", hint: "Check the verb form and the time word.", rule: "ich war · ich hatte · ich ging · seit + dative", tasks: [
       ["Wo ___ du gestern Abend? (sein)", "warst"],
       ["Früher ___ wir oft ins Kino. (gehen)", "gingen"],
-      ["Er ___ mir einen Kaffee. (bringen)", "brachte"],
+      ["Gestern ___ er mir einen Kaffee. (bringen)", "brachte"],
       ["Ich lerne ___ einem Jahr Gitarre.", "seit"],
       ["Welcher Satz ist richtig?", ["Gestern ich hatte keine Zeit.", "Gestern hatte ich keine Zeit.", "Gestern keine Zeit ich hatte."], 1],
       ["Was passt? „Was hast du am Wochenende …?“", ["vor", "an", "mit"], 0],

@@ -56,6 +56,10 @@ test("B1 has 12 topics with every skill, unique b1 ids and complete vocabulary",
   assert.equal(b1.vocab.find((v) => v.id === "b1-1-v1")?.term, "die Freizeit");
   assert.equal(b1.vocab.find((v) => v.id === "b1-12-v10")?.term, "freiwillig");
   assert.deepEqual(b1.checkpoints, []);
+  const choices = b1.weeks.flatMap((unit) => Object.values(unit.items)).filter((entry) => entry.kind === "choice" && entry.options?.map((option) => option.label).join() !== "richtig,falsch");
+  for (const entry of choices) assert.equal(entry.options?.find((option) => option.key === entry.correct)?.label, entry.display, entry.id);
+  const first = choices.filter((entry) => entry.options?.[0]?.key === entry.correct).length;
+  assert.ok(first < choices.length / 2, `${first} of ${choices.length} B1 choice items show the answer first`);
   const grammar = new Set((b1.grammar ?? []).map((topic) => topic.slug));
   assert.equal(grammar.size, 17);
   assert.ok(b1.docs.some((doc) => doc.slug === "grammatik"));

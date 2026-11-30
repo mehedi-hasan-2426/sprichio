@@ -214,7 +214,7 @@ export const MORE_WORDS: Word[][] = [
     ["die Notaufnahme", "A&E, emergency department", "die Notaufnahmen", "Nachts musste er in die Notaufnahme.", "At night he had to go to A&E."],
     ["ansteckend", "contagious", "ansteckender · am ansteckendsten", "Die Grippe ist sehr ansteckend.", "Flu is very contagious."],
     ["die Erkältung", "cold", "die Erkältungen", "Ich habe eine leichte Erkältung.", "I have a slight cold."],
-    ["die Sprechstunde", "consulting hours", "die Sprechstunden", "Die Sprechstunde ist montags bis freitags von 8 bis 12 Uhr.", "Consulting hours are Monday to Friday from 8 to 12."],
+    ["die Sprechstunde", "consulting hours", "die Sprechstunden", "Die Sprechstunde ist montags bis freitags von 8 bis 12 Uhr.", "Consulting hours are Monday to Friday from 8 am to 12 noon."],
     ["die Ernährung", "diet, nutrition", "(no plural)", "Eine gesunde Ernährung ist wichtig.", "A healthy diet is important."],
     ["der Blutdruck", "blood pressure", "(no plural)", "Der Arzt misst meinen Blutdruck.", "The doctor is measuring my blood pressure."],
     ["die Tablette", "tablet, pill", "die Tabletten", "Nehmen Sie dreimal täglich eine Tablette.", "Take one tablet three times a day."],

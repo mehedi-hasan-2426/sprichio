@@ -61,7 +61,7 @@ export const UNITS_5_8: UnitSpec[] = [
       { title: "Verb at the end", tag: "VP", hint: "After wenn, falls and damit the verb goes to the end.", rule: "…, wenn ich Zeit habe.", tasks: [
         ["Wenn ich Zeit ___, lerne ich am Abend. (haben)", "habe"],
         ["Falls du Hilfe ___, ruf mich an. (brauchen)", "brauchst"],
-        ["Ich übe jeden Tag, damit ich die Prüfung ___. (bestehen)", "bestehe"],
+        ["Ich erkläre dir die Regel noch einmal, damit du die Prüfung ___. (bestehen)", "bestehst"],
         ["Welche Verbindung ist richtig?", ["eine Frage stellen", "eine Frage machen", "eine Frage legen"], 0],
       ] },
     ],
@@ -248,7 +248,7 @@ export const UNITS_5_8: UnitSpec[] = [
       { title: "weil, obwohl, deshalb or trotzdem?", tag: "VP", hint: "Reason: weil · result: deshalb · contrast: obwohl, trotzdem.", rule: "weil/obwohl: verb at the end · deshalb/trotzdem: verb in position 2", tasks: [
         ["Ich bin glücklich, ___ ich die Prüfung bestanden habe.", "weil"],
         ["___ er wenig Zeit hat, hilft er mir.", "Obwohl"],
-        ["Es war spät, ___ nahmen wir ein Taxi.", "deshalb"],
+        ["Es war spät, ___ nahmen wir ein Taxi.", "deshalb|darum|deswegen|daher"],
         ["Das Wetter war schlecht. ___ hatten wir viel Spaß.", "Trotzdem"],
       ] },
       { title: "Which preposition?", tag: "PR", hint: "Learn adjectives together with their preposition.", rule: "stolz auf · zufrieden mit · enttäuscht von · neugierig auf", tasks: [
