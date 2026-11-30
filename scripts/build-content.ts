@@ -86,5 +86,5 @@ console.log(`content: ${english.weeks.length} everyday topics, ${english.grammar
 for (const [id, spec] of Object.entries(LEVEL_CONTENT)) {
   const level = buildLevel(spec);
   writeFileSync(join(dirname(OUT), `${id}.json`), JSON.stringify(level));
-  console.log(`content ${id}: ${level.weeks.length} topics, ${level.weeks.reduce((sum, unit) => sum + Object.keys(unit.items).length, 0)} exercises, ${level.vocab.length} words`);
+  console.log(`content ${id}: ${level.weeks.length} topics, ${level.grammar?.length ?? 0} grammar topics, ${level.weeks.reduce((sum, unit) => sum + Object.keys(unit.items).length, 0)} exercises, ${level.vocab.length} words`);
 }

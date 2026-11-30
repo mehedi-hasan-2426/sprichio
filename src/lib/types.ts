@@ -202,7 +202,7 @@ export interface GrammarTopic {
   slug: string;
   title: string;
   group: string;
-  level: "A2" | "Extension";
+  level: string;
   summary: string;
   rule: string;
   source: string | null;

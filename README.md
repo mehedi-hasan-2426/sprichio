@@ -12,7 +12,8 @@
 - 12 everyday topics such as daily routine, food and shopping,
   housing, health, work and travel. Each topic has vocabulary, grammar, reading,
     speaking, writing, a conversation and a review quiz.
-- 35 grammar topics with explanations, examples and graded practice.
+- 30 A2 and 17 B1 grammar topics with English explanations, tables, examples and
+  graded practice. The Grammar page asks for your level first.
 - Flashcards that come back after 1, 3, 7, 14 and 30 days.
 - Writing tasks with a word counter. The model text appears after you submit.
 - A der/die/das drill, and ä ö ü ß buttons for phones without a German keyboard.

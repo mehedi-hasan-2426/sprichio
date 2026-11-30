@@ -3,7 +3,7 @@ import type { GrammarLesson, GrammarVisual } from "../lib/types.ts";
 const genders = ["", "Masculine", "Neuter", "Feminine", "Plural"];
 const persons = ["ich", "du", "er / sie / es", "wir", "ihr", "sie / Sie"];
 const frameHead = ["Position 1", "Verb", "Middle", "End"];
-const frame = (title: string, rows: string[][], note?: string): GrammarVisual => ({ kind: "table", title, head: frameHead, rows, mark: [1, 3], ...(note ? { note } : {}) });
+export const frame = (title: string, rows: string[][], note?: string): GrammarVisual => ({ kind: "table", title, head: frameHead, rows, mark: [1, 3], ...(note ? { note } : {}) });
 
 export const LESSONS: Record<string, GrammarLesson> = {
   "cases/dative": {
@@ -632,36 +632,6 @@ export const LESSONS: Record<string, GrammarLesson> = {
     ],
   },
 
-  "verbs/lassen": {
-    visuals: [
-      { kind: "table", title: "Lassen in the present", head: ["Person", "lassen"], rows: [["ich", "lasse"], ["du", "l*ä*sst"], ["er / sie / es", "l*ä*sst"], ["wir", "lassen"], ["ihr", "lasst"], ["sie / Sie", "lassen"]] },
-      frame("Lassen + infinitive", [
-        ["Ich", "*lasse*", "mein Auto", "*reparieren*."],
-        ["Sie", "*lässt*", "die Kinder im Garten", "*spielen*."],
-        ["Wir", "*lassen*", "uns die Pizza", "*liefern*."],
-      ]),
-    ],
-    points: [
-      { title: "Have something done", text: "Someone else does the job for you. Lassen in position 2, the infinitive at the end, no zu.", examples: [
-        ["Ich *lasse* meine Haare *schneiden*.", "I'm getting my hair cut."],
-        ["Wir *lassen* das Auto *waschen*.", "We're having the car washed."],
-        ["Er *lässt* die Heizung *reparieren*.", "He's having the heating repaired."],
-      ] },
-      { title: "Allow or let", text: "Lassen can also mean allow.", examples: [
-        ["Meine Eltern *lassen* mich lange *schlafen*.", "My parents let me sleep late."],
-        ["*Lass* mich *helfen*!", "Let me help!"],
-      ] },
-      { title: "Leave something", text: "Without an infinitive, lassen means leave.", examples: [
-        ["Ich *lasse* den Schirm im Auto.", "I'll leave the umbrella in the car."],
-        ["*Lass* das Licht an.", "Leave the light on."],
-      ] },
-    ],
-    traps: [
-      ["Ich lasse das Auto zu reparieren.", "Ich *lasse* das Auto *reparieren*.", "No zu after lassen."],
-      ["Er lasst mich schlafen.", "Er *lässt* mich schlafen.", "Du lässt and er lässt have an umlaut."],
-    ],
-  },
-
   "tenses/simple-past": {
     visuals: [{
       kind: "table", title: "The forms you need most", head: ["Person", "sein", "haben", "können", "müssen"],
@@ -1034,109 +1004,6 @@ export const LESSONS: Record<string, GrammarLesson> = {
       ["Wenn ich klein war, wohnte ich in Polen.", "*Als* ich klein war, wohnte ich in Polen.", "One period in the past: als."],
       ["Ruf mich an, wann du ankommst.", "Ruf mich an, *wenn* du ankommst.", "Not a question: wenn."],
       ["Ich weiß nicht, wenn der Zug fährt.", "Ich weiß nicht, *wann* der Zug fährt.", "An indirect question about time: wann."],
-    ],
-  },
-
-  "passive-voice/present": {
-    visuals: [
-      { kind: "table", title: "From active to passive", head: ["Active: who does it?", "Passive: what happens?"],
-        rows: [
-          ["Der Koch macht {A:den} Salat.", "{N:Der} Salat *wird* *gemacht*."],
-          ["Der Mechaniker repariert {A:das} Auto.", "{N:Das} Auto *wird* *repariert*."],
-          ["Man spricht hier Deutsch.", "Hier *wird* Deutsch *gesprochen*."],
-        ],
-        note: "The accusative object becomes the subject, so den becomes der." },
-      frame("Werden + participle", [["Das Auto", "*wird*", "heute", "*repariert*."], ["Hier", "*wird*", "Deutsch", "*gesprochen*."]]),
-    ],
-    points: [
-      { title: "When the action matters more than the person", text: "Notices, instructions and processes often use the passive.", examples: [
-        ["Die Tür *wird* um acht *geöffnet*.", "The door is opened at eight."],
-        ["Hier *wird* nicht *geraucht*.", "No smoking here."],
-        ["Die Briefe *werden* morgen *verschickt*.", "The letters are being sent tomorrow."],
-      ] },
-      { title: "Adding the person with von", text: "If you want to say who does it, use von + dative.", examples: [
-        ["Das Essen *wird* von meinem Vater *gekocht*.", "The food is cooked by my father."],
-        ["Der Brief *wird* vom Chef *unterschrieben*.", "The letter is signed by the boss."],
-      ] },
-      { title: "Action or result", text: "Werden + participle: it is happening. Sein + participle: the result.", examples: [
-        ["Die Tür *wird* *geöffnet*.", "The door is being opened."],
-        ["Die Tür *ist* *geöffnet*.", "The door is open."],
-      ] },
-    ],
-    traps: [
-      ["Das Auto ist gerade repariert.", "Das Auto *wird* gerade *repariert*.", "An action in progress needs werden."],
-      ["Die Fenster wird geputzt.", "Die Fenster *werden* *geputzt*.", "Plural subject: werden."],
-    ],
-  },
-
-  "passive-voice/simple-past": {
-    visuals: [
-      { kind: "table", title: "Wurde", head: ["Person", "werden, Präteritum"], rows: [["ich", "wurde"], ["du", "wurdest"], ["er / sie / es", "wurde"], ["wir", "wurden"], ["ihr", "wurdet"], ["sie / Sie", "wurden"]] },
-      frame("Wurde + participle", [["Das Haus", "*wurde*", "1920", "*gebaut*."], ["Die Gäste", "*wurden*", "am Bahnhof", "*abgeholt*."]]),
-    ],
-    points: [
-      { title: "Common in news and reports", text: "You see the past passive in newspapers and history texts.", examples: [
-        ["Das Rathaus *wurde* 1890 *gebaut*.", "The town hall was built in 1890."],
-        ["Der Dieb *wurde* gestern *gefasst*.", "The thief was caught yesterday."],
-        ["Zwei Personen *wurden* *verletzt*.", "Two people were injured."],
-      ] },
-      { title: "Same pattern, past form", text: "Swap wird for wurde, werden for wurden.", examples: [
-        ["Die Tür *wurde* um acht *geöffnet*.", "The door was opened at eight."],
-        ["Ich *wurde* zum Vorstellungsgespräch *eingeladen*.", "I was invited to the job interview."],
-        ["Die Fenster *wurden* letzte Woche *geputzt*.", "The windows were cleaned last week."],
-      ] },
-    ],
-    traps: [
-      ["Das Haus wurde gebaut worden.", "Das Haus *wurde* *gebaut*.", "The Präteritum passive has no worden."],
-      ["Die Briefe wurde verschickt.", "Die Briefe *wurden* *verschickt*.", "Plural: wurden."],
-    ],
-  },
-
-  "passive-voice/future": {
-    visuals: [
-      frame("Werden twice", [["Die Brücke", "*wird*", "nächstes Jahr", "*gebaut werden*."], ["Die Ergebnisse", "*werden*", "morgen", "*veröffentlicht werden*."]]),
-      { kind: "table", title: "What people usually say", head: ["Futur I passive", "Present passive + time word"],
-        rows: [["Die Straße *wird* morgen *gesperrt werden*.", "Die Straße *wird* morgen *gesperrt*."]] },
-    ],
-    points: [
-      { title: "Werden at the start and at the end", text: "Conjugated werden in position 2. Participle and werden at the end.", examples: [
-        ["Das Paket *wird* morgen *geliefert werden*.", "The parcel will be delivered tomorrow."],
-        ["Die Regeln *werden* *geändert werden*.", "The rules will be changed."],
-        ["Der Termin *wird* *verschoben werden*.", "The appointment will be postponed."],
-      ] },
-      { title: "In speech, the present is enough", text: "A time word already shows the future.", examples: [
-        ["Das Paket *wird* morgen *geliefert*.", "The parcel is being delivered tomorrow."],
-        ["Die Straße *wird* nächste Woche *gebaut*.", "The road is being built next week."],
-        ["Die neue Brücke *wird* 2028 *eröffnet*.", "The new bridge opens in 2028."],
-      ] },
-    ],
-    traps: [
-      ["Das Haus wird gebaut wird.", "Das Haus *wird* *gebaut werden*.", "At the end: the infinitive werden."],
-      ["Das Haus wird werden gebaut.", "Das Haus *wird* *gebaut werden*.", "Participle first, then werden."],
-    ],
-  },
-
-  "passive-voice/perfect": {
-    visuals: [
-      frame("Sein + participle + worden", [["Die Tür", "*ist*", "schon", "*geöffnet worden*."], ["Die Pakete", "*sind*", "gestern", "*gebracht worden*."]]),
-      { kind: "table", title: "Worden or geworden?", head: ["Meaning", "Form", "Example"],
-        rows: [["become", "geworden", "Er ist Arzt *geworden*."], ["passive", "worden", "Er ist operiert *worden*."]] },
-    ],
-    points: [
-      { title: "Sein + participle + worden", text: "Something has been done.", examples: [
-        ["Mein Fahrrad *ist* *gestohlen worden*.", "My bike has been stolen."],
-        ["Die Rechnung *ist* schon *bezahlt worden*.", "The bill has already been paid."],
-        ["Wir *sind* nicht *informiert worden*.", "We weren't informed."],
-      ] },
-      { title: "Worden only after a participle", text: "Geworden means become. Worden is only for the passive.", examples: [
-        ["Das Haus *ist* *verkauft worden*.", "The house has been sold."],
-        ["Das Wetter *ist* schlecht *geworden*.", "The weather has turned bad."],
-        ["Ist das Paket schon *abgeholt worden*?", "Has the parcel been collected yet?"],
-      ] },
-    ],
-    traps: [
-      ["Die Tür hat geöffnet worden.", "Die Tür *ist* *geöffnet worden*.", "The passive Perfekt always uses sein."],
-      ["Das Auto ist repariert geworden.", "Das Auto *ist* *repariert worden*.", "Passive: worden, without ge-."],
     ],
   },
 

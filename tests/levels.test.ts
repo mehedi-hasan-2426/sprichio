@@ -51,6 +51,10 @@ test("B1 has 12 topics with every skill, unique b1 ids and complete vocabulary",
   }
   assert.ok(b1.vocab.every((v) => v.id.startsWith("b1-") && v.meaning && v.exampleEn));
   assert.deepEqual(b1.checkpoints, []);
+  const grammar = new Set((b1.grammar ?? []).map((topic) => topic.slug));
+  assert.equal(grammar.size, 17);
+  assert.ok(b1.docs.some((doc) => doc.slug === "grammatik"));
+  for (const unit of b1.weeks) assert.ok(unit.grammarLinks?.length && unit.grammarLinks.every((link) => grammar.has(link.slug)), `${unit.id} grammar links`);
 });
 
 test("A2 ids and the learning path are unchanged by the level setup", () => {
@@ -60,7 +64,8 @@ test("A2 ids and the learning path are unchanged by the level setup", () => {
 });
 
 test("a new level needs only content: a synthetic level builds through the same pipeline", () => {
-  const [first] = B1.units as [UnitSpec];
+  const [unit] = B1.units as [UnitSpec];
+  const first: UnitSpec = { ...unit, related: [] };
   const [task] = first.writing as [UnitSpec["writing"][number]];
   const course = buildLevel({ id: "zz", rubric: B1.rubric, units: [{ ...first, title: "Testthema", en: "Test topic" }] });
   assert.equal(course.weeks[0]?.id, "zz-1");
@@ -69,4 +74,5 @@ test("a new level needs only content: a synthetic level builds through the same 
   assert.equal(weekSummaries(course)[0]?.n, 1);
   assert.throws(() => buildLevel({ id: "zz", rubric: B1.rubric, units: [{ ...first, quiz: { ...first.quiz, tasks: [["Frage?", ["a", "b"], 5]] } }] }), /correct option/);
   assert.throws(() => buildLevel({ id: "zz", rubric: B1.rubric, units: [{ ...first, writing: [{ ...task, model: "Zu kurz." }] }] }), /writing model/);
+  assert.throws(() => buildLevel({ id: "zz", rubric: B1.rubric, units: [unit] }), /unknown grammar topic/);
 });

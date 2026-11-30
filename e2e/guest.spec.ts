@@ -430,14 +430,64 @@ test("Practise more keeps Grammar selected inside lessons", async ({ page }, tes
   await expect(navigation.getByRole("link", { name: "Learn", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
+test("grammar asks for A2 or B1 first and labels B1 topics as B1", async ({ page }, testInfo) => {
+  await enterAsGuest(page);
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  await navigation.getByRole("link", { name: "Grammar", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/material/grammatik" && !url.search);
+  await expect(page.getByRole("heading", { name: "Grammar", exact: true, level: 1 })).toBeVisible();
+  const levels = page.getByRole("list", { name: "Grammar levels" });
+  await expect(levels.getByRole("link")).toHaveCount(2);
+  await expect(page.locator('a[href^="/grammatik/"]')).toHaveCount(0);
+  await expect(page.getByText("B2 grammar is coming soon", { exact: false })).toBeVisible();
+  for (const link of await levels.getByRole("link").all()) expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  for (const appearance of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.appearance = value; }, appearance);
+    await noHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath(`grammar-levels-${appearance}.png`), fullPage: true });
+  }
+  await page.evaluate(() => { document.documentElement.dataset.appearance = "light"; });
+
+  await levels.getByRole("link", { name: /B1 grammar/ }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("level") === "b1");
+  await expect(page.getByRole("heading", { name: "B1 grammar", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Passive: present/ })).toContainText("B1");
+  await expect(page.getByText("Extension")).toHaveCount(0);
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath("grammar-b1-list.png"), fullPage: true });
+
+  await page.getByRole("link", { name: /Relative clauses/ }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/grammatik/clauses/relative");
+  await expect(page.getByText("B1 · 15 exercises")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How it works", exact: true })).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "Grammar", exact: true })).toHaveAttribute("aria-current", "page");
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath("grammar-b1-topic.png"), fullPage: true });
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await crumbs.getByRole("link", { name: "B1", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("level") === "b1");
+  await crumbs.getByRole("link", { name: "Grammar", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/material/grammatik" && !url.search);
+
+  await levels.getByRole("link", { name: /A2 grammar/ }).click();
+  await expect(page.getByRole("heading", { name: "A2 grammar", level: 1 })).toBeVisible();
+  await expect(page.locator('a[href^="/grammatik/passive-voice/"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/grammatik/cases/dative"]')).toHaveCount(1);
+  await page.goto("/stufe/b1/3/grammatik");
+  await expect(page.locator('.more-grammar a[href="/grammatik/passive-voice/present"]')).toHaveCount(1);
+});
+
 test("grammar tables keep words readable on narrow screens", async ({ page }, testInfo) => {
-  testInfo.setTimeout(120_000);
+  testInfo.setTimeout(240_000);
   await enterAsGuest(page);
   const routes = ["/material/grammatik"];
-  await page.goto(routes[0] ?? "/material/grammatik");
-  const lessons = await page.locator('a[href^="/grammatik/"]').evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
-  expect(lessons.length).toBeGreaterThan(0);
-  routes.push(...lessons);
+  for (const level of ["a2", "b1"]) {
+    const list = `/material/grammatik?level=${level}`;
+    await page.goto(list);
+    const lessons = await page.locator('a[href^="/grammatik/"]').evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
+    expect(lessons.length, list).toBeGreaterThan(0);
+    routes.push(list, ...lessons);
+  }
   for (let topic = 1; topic <= 12; topic += 1) {
     const grammar = (await sectionLinks(page, topic)).find((link) => /grammar|grammatik/i.test(link.text + link.href));
     expect(grammar, `topic ${topic} grammar section`).toBeTruthy();
