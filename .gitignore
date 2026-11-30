@@ -14,3 +14,4 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+.course-sources/

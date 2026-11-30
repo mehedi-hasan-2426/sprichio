@@ -16,6 +16,8 @@ import { focusOnA2 } from "../src/content/a2-focus.ts";
 import { addTopicGrammar } from "../src/content/topic-grammar.ts";
 import { addReviewRounds } from "../src/content/review.ts";
 import { addDialogues } from "../src/content/dialogues.ts";
+import { buildLevel } from "../src/content/levels/build.ts";
+import { LEVEL_CONTENT } from "../src/content/levels/index.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "content", "source");
@@ -81,3 +83,8 @@ const nav = english.weeks.map((w, k) => ({ n: k + 1, title: w.title, sections: w
 writeFileSync(join(dirname(OUT), "nav.json"), JSON.stringify(nav));
 const enrichedCount = [english.placement, ...english.weeks].reduce((sum, unit) => sum + Object.keys(unit.items).length, 0) + (english.grammar ?? []).reduce((sum, topic) => sum + topic.items.length, 0);
 console.log(`content: ${english.weeks.length} everyday topics, ${english.grammar?.length ?? 0} grammar topics, ${itemCount} -> ${enrichedCount} exercises, ${english.vocab.length} bilingual words`);
+for (const [id, spec] of Object.entries(LEVEL_CONTENT)) {
+  const level = buildLevel(spec);
+  writeFileSync(join(dirname(OUT), `${id}.json`), JSON.stringify(level));
+  console.log(`content ${id}: ${level.weeks.length} topics, ${level.weeks.reduce((sum, unit) => sum + Object.keys(unit.items).length, 0)} exercises, ${level.vocab.length} words`);
+}

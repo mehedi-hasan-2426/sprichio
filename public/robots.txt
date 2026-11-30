@@ -4,6 +4,7 @@ Disallow: /learn
 Disallow: /signin
 Disallow: /fortschritt
 Disallow: /woche/
+Disallow: /stufe/
 Disallow: /grammatik/
 Disallow: /material/
 Disallow: /plan

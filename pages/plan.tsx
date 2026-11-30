@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { protect } from "../src/server/protect.ts";
+import { levelOf, protect } from "../src/server/protect.ts";
 import type { Doc } from "../src/lib/types.ts";
 import { Layout } from "../src/components/Layout.tsx";
 import { Blocks } from "../src/components/Blocks.tsx";
@@ -8,12 +8,16 @@ import { loadCourse, weekSummaries } from "../src/server/load.ts";
 import type { WeekSummary } from "../src/lib/weeks.ts";
 import { currentWeek, STAGES, weekTitle } from "../src/lib/weeks.ts";
 import { groupScore } from "../src/lib/progress.ts";
+import { levelPath } from "../src/lib/levels.ts";
+import type { LevelId } from "../src/lib/levels.ts";
 import { useProgress } from "../src/state/ProgressContext.tsx";
 
 interface Props {
-  doc: Doc;
+  level: LevelId;
+  base: string;
+  checkpoints: boolean;
+  doc: Doc | null;
   weeks: WeekSummary[];
-  placementIds: string[];
 }
 
 const GUIDES: [string, string][] = [
@@ -42,11 +46,9 @@ function Step({ href, status, title, detail, icon, percent }: { href: string; st
   );
 }
 
-export default function Plan({ doc, weeks, placementIds }: Props) {
+export default function Plan({ doc, weeks, base, checkpoints }: Props) {
   const { progress } = useProgress();
   const current = currentWeek(weeks, progress);
-  const placement = groupScore(progress, placementIds);
-  const placementDone = placement.done >= placement.total;
 
   const topicState = (w: WeekSummary) => {
     const all = [...Object.values(w.ids), ...Object.values(w.practice ?? {})].flat();
@@ -61,17 +63,13 @@ export default function Plan({ doc, weeks, placementIds }: Props) {
     <Layout title="Learning path">
       <header className="path-head">
         <div>
-          <h1 className="accent-heading">{doc.title}</h1>
+          <h1 className="accent-heading">{doc?.title ?? "Your learning path"}</h1>
           <p className="muted">Twelve everyday topics at your own pace. Finish a topic&apos;s review quiz to move on.</p>
         </div>
         {current ? (
-          <Link className="button" href={`/woche/${current.n}`}>Continue: {weekTitle(current.title).german}</Link>
+          <Link className="button" href={`${base}/${current.n}`}>Continue: {weekTitle(current.title).german}</Link>
         ) : null}
       </header>
-
-      <ol className="path">
-        <Step href="/einstufung" status={placementDone ? "done" : "todo"} title="Einstufungstest" detail="Placement test · optional starting point" icon="placement" />
-      </ol>
 
       {STAGES.map((stage) => {
         const topics = weeks.filter((w) => (stage.topics as readonly number[]).includes(w.n));
@@ -86,9 +84,9 @@ export default function Plan({ doc, weeks, placementIds }: Props) {
               {topics.map((w, k) => {
                 const { status, percent } = states[k] ?? { status: "todo" as Status, percent: 0 };
                 const { german, english } = weekTitle(w.title);
-                return <Step key={w.n} href={`/woche/${w.n}`} status={status} title={german} detail={english ? `Topic ${w.n} · ${english}` : `Topic ${w.n}`} icon="reading" percent={percent} />;
+                return <Step key={w.n} href={`${base}/${w.n}`} status={status} title={german} detail={english ? `Topic ${w.n} · ${english}` : `Topic ${w.n}`} icon="reading" percent={percent} />;
               })}
-              <Step href={`/checkpoint/${stage.checkpoint}`} status={stageDone ? "current" : "todo"} title={`Checkpoint ${stage.checkpoint}`} detail={`Check what you can do after topics ${stage.topics[0]}–${stage.topics[stage.topics.length - 1]}`} icon="other" />
+              {checkpoints ? <Step href={`/checkpoint/${stage.checkpoint}`} status={stageDone ? "current" : "todo"} title={`Checkpoint ${stage.checkpoint}`} detail={`Check what you can do after topics ${stage.topics[0]}–${stage.topics[stage.topics.length - 1]}`} icon="other" /> : null}
             </ol>
           </section>
         );
@@ -100,17 +98,18 @@ export default function Plan({ doc, weeks, placementIds }: Props) {
           {GUIDES.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}
         </ul>
       </details>
-      <details className="path-more">
-        <summary>How to use this path</summary>
-        <div className="doc"><Blocks blocks={doc.blocks} /></div>
-      </details>
+      {doc ? (
+        <details className="path-more">
+          <summary>How to use this path</summary>
+          <div className="doc"><Blocks blocks={doc.blocks} /></div>
+        </details>
+      ) : null}
     </Layout>
   );
 }
 
-export const getServerSideProps = protect<Props>(() => {
-  const course = loadCourse();
-  const doc = course.docs.find((d) => d.slug === "plan");
-  if (!doc) return { notFound: true };
-  return { props: { doc, weeks: weekSummaries(course), placementIds: Object.values(course.placement.items).filter((i) => i.kind !== "open" && !i.id.startsWith("p-b")).map((i) => i.id) } };
+export const getServerSideProps = protect<Props>((context) => {
+  const level = levelOf(context);
+  const course = loadCourse(level);
+  return { props: { level, base: levelPath(level), checkpoints: course.checkpoints.length > 0, doc: course.docs.find((d) => d.slug === "plan") ?? null, weeks: weekSummaries(course) } };
 });

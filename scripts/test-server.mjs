@@ -65,7 +65,7 @@ try {
   assert.match(buildId, /^[A-Za-z0-9_-]{1,128}$/);
   const reading = { id: "5-lesen" };
   const vocab = { id: "1-wortschatz" };
-  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/einstufung", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/grammatik/cases/dative", "/woche/1", `/woche/1/${reading.id}`, `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
+  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/grammatik/cases/dative", "/woche/1", `/woche/1/${reading.id}`, "/stufe/b1/1", "/stufe/b1/1/wortschatz", `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/stufe/b1/1.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
   const cookie = async (overrides = {}) => {
     const token = await encode({ secret, maxAge: 8 * 60 * 60, token: { sub: "synthetic-first", email: "first@example.com", provider: "google", verified: true, signedInAt: Date.now(), ...overrides } });
     return `__Secure-next-auth.session-token=${token}`;
@@ -81,6 +81,7 @@ try {
     assert.ok(!body.includes("Zusatztraining") && !body.includes("Mein Alltag beginnt früh."), `Course content leaked: ${path}`);
   };
   for (const route of routes) await denied(route);
+  await denied("/einstufung");
   const publicData = await (await request(`/_next/data/${buildId}/index.json`)).json();
   assert.deepEqual(Object.keys(publicData.pageProps).sort(), ["configured", "denied"]);
   const sitemap = await (await request("/sitemap.xml")).text();
@@ -113,6 +114,23 @@ try {
     assert.ok(body.includes('"guest":true'), `Missing guest state: ${route}`);
     assert.ok(!body.includes("Saved to cloud"), `False cloud-save claim: ${route}`);
   }
+  for (const path of ["/einstufung", "/learn?level=a1", "/learn?level=b2", "/learn?level=c1", "/learn?level=a2&level=b1"]) {
+    const response = await request(path, guestCookie);
+    assert.equal(response.status, 307, `Expected redirect: ${path}`);
+    assert.equal(response.headers.get("location"), "/learn", path);
+    assert.match(response.headers.get("cache-control") ?? "", /private.*no-store/);
+  }
+  const levelHome = await request("/learn?level=b1", guestCookie);
+  assert.equal(levelHome.status, 200);
+  const levelHtml = await levelHome.text();
+  assert.ok(levelHtml.includes("Zeit und Alltag") && levelHtml.includes('href="/stufe/b1/1"') && levelHtml.includes('id="level-b1"') && !levelHtml.includes("Placement test"));
+  assert.ok(levelHome.headers.getSetCookie().some((value) => /^sprungbrett\.level=b1; Path=\/; Max-Age=31536000; SameSite=Lax$/.test(value)));
+  const remembered = `${guestCookie}; sprungbrett.level=b1`;
+  assert.ok((await (await request("/learn", remembered)).text()).includes('href="/stufe/b1/1"'));
+  assert.ok((await (await request("/karten", remembered)).text()).includes('"base":"/stufe/b1"'));
+  assert.ok((await (await request("/woche/1", remembered)).text()).includes('"base":"/woche"'));
+  for (const path of ["/stufe/b2/1", "/stufe/zz/1", "/stufe/b1/13", "/stufe/b1/0", "/stufe/b1/1/nope"]) assert.equal((await request(path, guestCookie)).status, 404, path);
+  console.log("PASS placement test and unknown levels redirect; B1 topics render for guests; the level cookie drives navigation; unknown level routes are 404");
   assert.equal((await request("/api/progress", guestCookie)).status, 401);
   assert.equal((await fetch(origin + "/api/progress", { method: "PUT", headers: { cookie: guestCookie, origin: `https://localhost:${port}`, "x-sprungbrett-sync": "1", "content-type": "application/json" }, body: "{}" })).status, 401);
   const guestSession = await (await request("/api/auth/session", guestCookie)).json();
@@ -159,7 +177,7 @@ try {
     assert.match(signIn.headers.get("cache-control") ?? "", /private.*no-store/);
     const home = await request("/learn", active);
     assert.equal(home.status, 200);
-    assert.match(await home.text(), /<h1>Today<\/h1>/);
+    assert.match(await home.text(), /Learn German<\/h1>/);
   }
   for (const inactive of [undefined, await cookie({ email: "other@example.com" }), await cookie({ signedInAt: Date.now() - 8 * 60 * 60 * 1000 })]) {
     const signIn = await request("/signin", inactive);

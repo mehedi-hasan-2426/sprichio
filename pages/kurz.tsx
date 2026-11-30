@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import { protect } from "../src/server/protect.ts";
+import { levelOf, protect } from "../src/server/protect.ts";
 import { Layout } from "../src/components/Layout.tsx";
 import { InlineText } from "../src/components/Blocks.tsx";
 import { ListeningSoon } from "../src/components/ListeningSoon.tsx";
@@ -57,8 +57,8 @@ export default function ShortDay({ weeks, shortDays }: Props) {
   );
 }
 
-export const getServerSideProps = protect<Props>(() => {
-  const course = loadCourse();
+export const getServerSideProps = protect<Props>((context) => {
+  const course = loadCourse(levelOf(context));
   return {
     props: {
       weeks: weekSummaries(course),

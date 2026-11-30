@@ -1,97 +1,67 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { useState } from "react";
-import { protect } from "../src/server/protect.ts";
+import { levelOf, protect } from "../src/server/protect.ts";
 import { Layout } from "../src/components/Layout.tsx";
+import { LevelSwitch } from "../src/components/LevelSwitch.tsx";
 import { loadCourse, weekSummaries } from "../src/server/load.ts";
-import { currentWeek, ROLE_LABEL } from "../src/lib/weeks.ts";
+import { currentWeek, ROLE_LABEL, weekTitle } from "../src/lib/weeks.ts";
 import type { WeekSummary } from "../src/lib/weeks.ts";
+import { levelCookie, levelInfo, levelPath, parseLevel } from "../src/lib/levels.ts";
+import type { LevelId } from "../src/lib/levels.ts";
 import { useProgress } from "../src/state/ProgressContext.tsx";
-import { dayKey, dueCards, newCardAllowance, newPerDay, addDays } from "../src/lib/leitner.ts";
-import { groupScore, streak } from "../src/lib/progress.ts";
-import { suggest } from "../src/lib/tags.ts";
+import { groupScore } from "../src/lib/progress.ts";
 
 interface Props {
+  level: LevelId;
+  base: string;
   weeks: WeekSummary[];
-  placementIds: string[];
-  roleOrder: string[];
 }
 
-export default function Home({ weeks, placementIds, roleOrder }: Props) {
+const ROLE_ORDER = ["dialogue", "exercises", "retrieval", "reading", "quiz"];
+
+export default function Learn({ level, base, weeks }: Props) {
+  const router = useRouter();
   const { progress, ready } = useProgress();
-  const [now] = useState(() => Date.now());
-  const today = dayKey(new Date(now));
-  const due = dueCards(progress.cards, today).length;
-  const introduced = progress.newCards.day === today ? progress.newCards.count : 0;
-  const fresh = newCardAllowance(due, introduced, newPerDay(progress.settings));
-  const placement = groupScore(progress, placementIds);
+  const [shown, setShown] = useState(level);
+  const [synced, setSynced] = useState(level);
+  if (synced !== level) {
+    setSynced(level);
+    setShown(level);
+  }
+  const info = levelInfo(level);
   const week = currentWeek(weeks, progress);
-  const nextRole = week ? roleOrder.find((role) => {
+  const nextRole = week ? ROLE_ORDER.find((role) => {
     const ids = week.ids[role] ?? [];
     return ids.length && groupScore(progress, ids).done < ids.length;
   }) : undefined;
-  const tips = suggest(progress.mistakes, now);
-  const days = streak(progress.days, today, addDays(today, -1));
 
   return (
-    <Layout>
-      <h1>Today</h1>
-      <p className="muted">Your plan for today. Check the save status above before switching devices.</p>
+    <Layout title="Learn">
+      <header className="level-head">
+        <div>
+          <h1 className="accent-heading">Learn German</h1>
+          <p className="muted">{info?.label} · {info?.tagline}</p>
+        </div>
+        <LevelSwitch value={shown} onChange={(next) => { setShown(next); void router.replace({ pathname: "/learn", query: { level: next } }, undefined, { scroll: false }); }} />
+      </header>
       {!ready ? <p className="muted">Loading progress …</p> : null}
-      <div className="grid">
-        {placement.done < placement.total ? (
-          <section className="card highlight">
-            <h2>1. Placement test</h2>
-            <p>Start with the placement test. It shows what you already know well ({placement.done} / {placement.total} exercises).</p>
-            <Link className="button" href="/einstufung">Start the placement test</Link>
-          </section>
-        ) : null}
-        <section className="card">
-          <h2>Flashcards</h2>
-          <p>{due} due · {fresh} new allowed</p>
-          <p className="muted">10 minutes. Reviews after 1, 3, 7, 14 and 30 days.</p>
-          <Link className="button" href="/karten">Practise cards</Link>
+      {week ? (
+        <section className="card highlight">
+          <h2>Continue: {weekTitle(week.title).german}</h2>
+          <p>{nextRole ? <>Next: <strong>{ROLE_LABEL[nextRole]}</strong></> : "Exercises done – don't forget speaking and writing."}</p>
+          <Link className="button" href={`${base}/${week.n}`}>Open topic {week.n}</Link>
+          <Link className="button secondary" href="/kurz">Short day, 15 minutes</Link>
         </section>
-        {week ? (
-          <section className="card">
-            <h2>{week.title}</h2>
-            <p>{nextRole ? <>Continue with: <strong>{ROLE_LABEL[nextRole]}</strong></> : "Exercises done – don't forget speaking and writing."}</p>
-            <Link className="button" href={`/woche/${week.n}`}>Open topic {week.n}</Link>
-          </section>
-        ) : null}
-        <section className="card">
-          <h2>Tired? Short day</h2>
-          <p>15 minutes: cards and three sentences said aloud. A short day counts.</p>
-          <Link className="button secondary" href="/kurz">Start a short day</Link>
-        </section>
-      </div>
+      ) : null}
       <section className="card">
-        <h2>Tips for you</h2>
-        {tips.length ? (
-          <ul>
-            {tips.map((tip) => (
-              <li key={tip.tag}>
-                <strong>{tip.info.label}</strong>: {tip.count} mistakes in the last 30 days. Practise:{" "}
-                {tip.info.practice.map((practice, index) => (
-                  <span key={practice.href}>
-                    {index ? ", " : ""}
-                    <Link href={practice.href}>{practice.label}</Link>
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
-        ) : <p className="muted">No focus areas yet. When the same type of mistake happens three times, I'll suggest an exercise here.</p>}
-        <p className="muted">Study days in a row: {days}</p>
-      </section>
-      <section className="card">
-        <h2>Everyday topics</h2>
+        <h2>Topics</h2>
         <ol className="weeks">
           {weeks.map((topic) => {
-            const ids = Object.values(topic.ids).flat();
-            const score = groupScore(progress, ids);
+            const score = groupScore(progress, Object.values(topic.ids).flat());
             return (
               <li key={topic.n}>
-                <Link href={`/woche/${topic.n}`}>{topic.title.replace(/^Topic \d+: /, "")}</Link>{" "}
+                <Link href={`${base}/${topic.n}`}>{topic.title.replace(/^Topic \d+: /, "")}</Link>{" "}
                 <meter min={0} max={score.total || 1} value={score.done} aria-label={`Topic ${topic.n} done`} /> <span className="muted">{score.done}/{score.total}</span>
               </li>
             );
@@ -102,13 +72,9 @@ export default function Home({ weeks, placementIds, roleOrder }: Props) {
   );
 }
 
-export const getServerSideProps = protect<Props>(() => {
-  const course = loadCourse();
-  return {
-    props: {
-      weeks: weekSummaries(course),
-      placementIds: Object.values(course.placement.items).filter((item) => item.kind !== "open" && !item.id.startsWith("p-b")).map((item) => item.id),
-      roleOrder: ["dialogue", "exercises", "retrieval", "reading", "quiz"],
-    },
-  };
+export const getServerSideProps = protect<Props>((context) => {
+  if (context.query.level !== undefined && !parseLevel(context.query.level)) return { redirect: { destination: "/learn", permanent: false } };
+  const level = levelOf(context);
+  if (context.query.level) context.res.appendHeader("Set-Cookie", levelCookie(level));
+  return { props: { level, base: levelPath(level), weeks: weekSummaries(loadCourse(level)) } };
 });

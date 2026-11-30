@@ -3,8 +3,14 @@ import { getServerSession } from "next-auth/next";
 import { authConfigured, authOptions } from "./auth.ts";
 import type { CourseSession } from "./auth.ts";
 import { canAccess } from "../lib/access.ts";
-import { loadCourse } from "./load.ts";
+import { courseNav } from "./load.ts";
 import { isGuest } from "../lib/guest.ts";
+import { DEFAULT_LEVEL, LEVEL_COOKIE, parseLevel } from "../lib/levels.ts";
+import type { LevelId } from "../lib/levels.ts";
+
+export function levelOf(context: GetServerSidePropsContext): LevelId {
+  return parseLevel(context.params?.level) ?? parseLevel(context.query.level) ?? parseLevel(context.req.cookies[LEVEL_COOKIE]) ?? DEFAULT_LEVEL;
+}
 
 export function protect<Props extends object>(loader: (context: GetServerSidePropsContext) => GetServerSidePropsResult<Props> | Promise<GetServerSidePropsResult<Props>>): GetServerSideProps<Props> {
   return async (context) => {
@@ -19,7 +25,8 @@ export function protect<Props extends object>(loader: (context: GetServerSidePro
     }
     const result = await loader(context);
     if (!("props" in result)) return result;
-    const courseNav = loadCourse().weeks.map((unit, index) => ({ n: index + 1, title: unit.title, total: Object.keys(unit.items).length, sections: unit.sections.map(({ id, title, role }) => ({ id, title, role })) }));
-    return { props: { ...await result.props, session: authenticated ? session : null, guest, courseNav } };
+    const props = await result.props;
+    const level = parseLevel((props as { level?: unknown }).level) ?? levelOf(context);
+    return { props: { ...props, session: authenticated ? session : null, guest, courseNav: courseNav(level) } };
   };
 }

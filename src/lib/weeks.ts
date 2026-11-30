@@ -11,9 +11,16 @@ export interface WeekSummary {
 
 export interface NavWeek {
   n: number;
+  id: string;
   title: string;
   total?: number;
   sections: { id: string; title: string; role: string }[];
+}
+
+export interface CourseNav {
+  base: string;
+  checkpoints: boolean;
+  weeks: NavWeek[];
 }
 
 export const ROLE_LABEL: Record<string, string> = {

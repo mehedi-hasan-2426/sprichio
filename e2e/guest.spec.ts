@@ -165,6 +165,99 @@ test("guest practice survives returning to the public intro", async ({ page }) =
   await expect(page.locator("fieldset.item").first().locator(".feedback")).toHaveText(feedback ?? "");
 });
 
+test("level switch keeps A2 or B1 and shows A1 and B2 as soon", async ({ page }, testInfo) => {
+  await enterAsGuest(page);
+  await expect(page.getByRole("heading", { name: "Learn German", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today" })).toHaveCount(0);
+  await expect(page.locator('a[href="/einstufung"]')).toHaveCount(0);
+  const levels = page.getByRole("group", { name: "Level" });
+  const radio = (name: string) => levels.getByRole("radio", { name, exact: true });
+  await expect(radio("A1 soon")).toBeDisabled();
+  await expect(radio("B2 soon")).toBeDisabled();
+  await expect(radio("A2")).toBeChecked();
+  await expect(radio("B1")).toBeEnabled();
+  const optionOf = (name: string) => levels.locator("label").filter({ has: page.getByRole("radio", { name, exact: true }) });
+  const thumb = levels.locator(".level-thumb");
+  const thumbOver = async (name: string) => {
+    const label = optionOf(name);
+    await expect.poll(async () => {
+      const [slider, target] = await Promise.all([thumb.boundingBox(), label.boundingBox()]);
+      return slider && target ? Math.abs(slider.x - target.x) + Math.abs(slider.width - target.width) : 999;
+    }).toBeLessThan(2);
+  };
+  await thumbOver("A2");
+  expect(await thumb.evaluate((element) => getComputedStyle(element).transitionDuration)).not.toBe("0s");
+
+  await radio("A2").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(radio("B1")).toBeChecked();
+  await expect(radio("B1")).toBeFocused();
+  await expect(page).toHaveURL((url) => url.searchParams.get("level") === "b1");
+  await expect(page.getByRole("heading", { name: "Continue: Zeit und Alltag" })).toBeVisible();
+  await thumbOver("B1");
+  await page.keyboard.press("ArrowRight");
+  await expect(radio("A2")).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await expect(radio("B1")).toBeChecked();
+
+  await page.reload();
+  await expect(radio("B1")).toBeChecked();
+  await page.locator(".top").getByRole("link", { name: "Learn", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/learn");
+  await expect(radio("B1")).toBeChecked();
+  for (const appearance of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.appearance = value; }, appearance);
+    await noHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath(`levels-b1-${appearance}.png`), fullPage: true });
+  }
+  await page.getByRole("link", { name: "Open topic 1" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/stufe/b1/1");
+  await expect(page.getByText("B1 · Topic 1 · At your own pace")).toBeVisible();
+  await expect(page.locator('.sidebar a.side-topic-link[href="/stufe/b1/1"]')).toHaveCount(1);
+  await page.goto("/stufe/b1/1/uebungen");
+  const exercise = page.locator("form.item").first();
+  await exercise.getByRole("textbox").first().fill("waren");
+  await exercise.getByRole("button", { name: "Check" }).click();
+  await expect(exercise.locator(".feedback.ok")).toContainText("Correct");
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath("b1-exercise.png"), fullPage: true });
+
+  await page.goto("/learn");
+  await radio("A2").check();
+  await expect(radio("A2")).toBeChecked();
+  await expect(page.getByRole("heading", { name: /^Continue:/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Short day, 15 minutes" })).toHaveAttribute("href", "/kurz");
+
+  await page.goto("/einstufung");
+  await expect(page).toHaveURL((url) => url.pathname === "/learn");
+  await page.goto("/learn?level=b2");
+  await expect(page).toHaveURL((url) => url.pathname === "/learn");
+  await expect(radio("A2")).toBeChecked();
+  await page.goto("/plan");
+  await expect(page.getByText("Einstufungstest")).toHaveCount(0);
+
+  await page.goto("/learn");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await thumb.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const appearance of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.appearance = value; }, appearance);
+    await noHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath(`levels-a2-${appearance}.png`), fullPage: true });
+  }
+  if (testInfo.project.name === "mobile") {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await noHorizontalScroll(page);
+    const box = await levels.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 320).toBe(true);
+    for (const name of ["A1 soon", "A2", "B1", "B2 soon"]) {
+      const option = await optionOf(name).boundingBox();
+      expect(option?.height ?? 0, name).toBeGreaterThanOrEqual(44);
+    }
+    await page.screenshot({ path: testInfo.outputPath("levels-320.png"), fullPage: true });
+  }
+});
+
 test("Sprichio icons have transparent corners and visible pixels", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute("href", "/apple-touch-icon.png");
@@ -334,7 +427,7 @@ test("Practise more keeps Grammar selected inside lessons", async ({ page }, tes
   await expect(grammarTab).toHaveAttribute("aria-current", "page");
   await page.goto("/learn");
   await expect(grammarTab).not.toHaveAttribute("aria-current", "page");
-  await expect(navigation.getByRole("link", { name: "Today", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(navigation.getByRole("link", { name: "Learn", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("grammar tables keep words readable on narrow screens", async ({ page }, testInfo) => {
