@@ -597,10 +597,10 @@ summary { cursor: pointer; color: var(--accent); }
 @media (max-width: 40rem) {
   .vocab-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .vocab-table, .vocab-table tbody { display: block; }
-  .vocab-table tr { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 0.25rem 1rem; border-bottom: 1px solid var(--line); padding: 1rem 0; }
-  .vocab-table td { border: 0; padding: 0.25rem 0; }
+  .vocab-table tr { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; border-bottom: 1px solid var(--line); padding: 1rem 0; }
+  .vocab-table td { flex: 1 1 8rem; border: 0; padding: 0.25rem 0; }
   .vocab-table td:first-child { font-weight: 600; }
-  .vocab-table td:nth-child(3), .vocab-table td:nth-child(4) { grid-column: 1 / -1; }
+  .vocab-table td:nth-child(3), .vocab-table td:nth-child(4) { flex-basis: 100%; }
   .vocab-table td:nth-child(3)::before { content: attr(data-label) ": "; color: var(--muted); }
   .gv { padding: 0.9rem 0.85rem; border-radius: 16px; }
   .gv-frame { border-spacing: 0.2rem; font-size: 0.92rem; }
