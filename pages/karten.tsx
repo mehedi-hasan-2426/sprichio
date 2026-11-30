@@ -95,7 +95,7 @@ export default function Cards({ cards, decks }: Props) {
             <button type="button" onClick={start} disabled={due.length + fresh.length === 0}>
               Start
             </button>
-            {due.length + fresh.length === 0 ? <p className="muted">{unseen.length === 0 ? "You have started every card in this deck." : "All done for today. Well done!"}</p> : null}
+            {due.length + fresh.length === 0 ? <p className="muted">{unseen.length === 0 ? "You have started every card in this deck." : "All done for today."}</p> : null}
           </section>
           <section className="card">
             <h2>Decks</h2>

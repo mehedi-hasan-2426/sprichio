@@ -110,7 +110,7 @@ export function ItemView({ item }: { item: Item }) {
       const extra = notes.map((n) => NOTE_TEXT[n]).filter(Boolean);
       return (
         <div className="feedback ok">
-          <strong>Correct!</strong> {extra.join(" ")}
+          <strong>Correct.</strong> {extra.join(" ")}
           {item.kind !== "choice" ? <> Model answer: <span lang="de">{item.display}</span></> : null}
         </div>
       );
@@ -118,7 +118,7 @@ export function ItemView({ item }: { item: Item }) {
     if (state.status === "hint") {
       return (
         <div className="feedback hint">
-          <strong>{spelling ? "Almost!" : "Not yet."}</strong> {spelling ? NOTE_TEXT.case : null} Hint: {item.hint}
+          <strong>{spelling ? "Almost." : "Not yet."}</strong> {spelling ? NOTE_TEXT.case : null} Hint: {item.hint}
           <span className="muted"> ({cat.label})</span>
         </div>
       );

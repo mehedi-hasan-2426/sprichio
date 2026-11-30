@@ -358,7 +358,7 @@ test("checkpoint shows telc-style reading, writing and speaking and scores a rea
   await page.goto("/checkpoint/1");
   const first = page.locator("fieldset.item").first();
   await first.getByRole("button", { name: /den Vermieter/ }).click();
-  await expect(first.getByText("Correct!")).toBeVisible();
+  await expect(first.getByText("Correct.")).toBeVisible();
 });
 
 test("writing shows one task at a time", async ({ page }) => {
