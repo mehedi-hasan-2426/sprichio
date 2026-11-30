@@ -50,6 +50,11 @@ test("B1 has 12 topics with every skill, unique b1 ids and complete vocabulary",
     }
   }
   assert.ok(b1.vocab.every((v) => v.id.startsWith("b1-") && v.meaning && v.exampleEn));
+  for (const unit of b1.weeks) assert.equal(b1.vocab.filter((v) => v.id.startsWith(`${unit.id}-v`)).length, 30, `${unit.id} words`);
+  const terms = b1.vocab.map((v) => v.term);
+  assert.equal(new Set(terms).size, terms.length, "duplicate B1 word");
+  assert.equal(b1.vocab.find((v) => v.id === "b1-1-v1")?.term, "die Freizeit");
+  assert.equal(b1.vocab.find((v) => v.id === "b1-12-v10")?.term, "freiwillig");
   assert.deepEqual(b1.checkpoints, []);
   const grammar = new Set((b1.grammar ?? []).map((topic) => topic.slug));
   assert.equal(grammar.size, 17);

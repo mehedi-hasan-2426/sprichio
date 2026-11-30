@@ -475,6 +475,9 @@ test("grammar asks for A2 or B1 first and labels B1 topics as B1", async ({ page
   await expect(page.locator('a[href="/grammatik/cases/dative"]')).toHaveCount(1);
   await page.goto("/stufe/b1/3/grammatik");
   await expect(page.locator('.more-grammar a[href="/grammatik/passive-voice/present"]')).toHaveCount(1);
+  await page.goto("/stufe/b1/1/wortschatz");
+  await expect(page.locator("table.vocab-table tbody tr")).toHaveCount(30);
+  await noHorizontalScroll(page);
 });
 
 test("grammar tables keep words readable on narrow screens", async ({ page }, testInfo) => {

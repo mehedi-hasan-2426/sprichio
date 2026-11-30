@@ -4,6 +4,7 @@ import { GRAMMAR_2 } from "./grammar-2.ts";
 import { UNITS_1_4 } from "./units-1-4.ts";
 import { UNITS_5_8 } from "./units-5-8.ts";
 import { UNITS_9_12 } from "./units-9-12.ts";
+import { MORE_WORDS } from "./words.ts";
 
 const RELATED = [
   ["tenses/praeteritum", "clauses/time"],
@@ -33,6 +34,6 @@ export const B1: LevelSpec = {
       "Roughly the right length?",
     ],
   },
-  units: [...UNITS_1_4, ...UNITS_5_8, ...UNITS_9_12].map((unit, k) => ({ ...unit, related: RELATED[k] })),
+  units: [...UNITS_1_4, ...UNITS_5_8, ...UNITS_9_12].map((unit, k) => ({ ...unit, words: [...unit.words, ...(MORE_WORDS[k] ?? [])], related: RELATED[k] })),
   grammar: [...GRAMMAR_1, ...GRAMMAR_2],
 };
