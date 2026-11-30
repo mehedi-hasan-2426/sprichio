@@ -618,6 +618,7 @@ test("buttons keep their place under a resting pointer and answer a press", asyn
   await page.goto("/");
   const button = page.getByRole("button", { name: "Start practising", exact: true });
   await expect(button).toBeVisible();
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
   await page.mouse.move(0, 0);
   const rest = await button.boundingBox();
   if (!rest) throw new Error("Start button has no box");
