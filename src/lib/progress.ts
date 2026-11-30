@@ -223,19 +223,6 @@ export function itemState(p: Progress, itemId: string): ItemState {
   return r ? { status: r.status, attempts: r.attempts, firstTry: r.firstTry } : { status: "new", attempts: 0, firstTry: null };
 }
 
-export function streak(days: string[], today: string, yesterday: string): number {
-  const set = new Set(days);
-  let cursor = set.has(today) ? today : set.has(yesterday) ? yesterday : "";
-  let count = 0;
-  while (cursor && set.has(cursor)) {
-    count++;
-    const [y, m, d] = cursor.split("-").map(Number);
-    const prev = new Date(y ?? 1970, (m ?? 1) - 1, (d ?? 1) - 1);
-    cursor = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}-${String(prev.getDate()).padStart(2, "0")}`;
-  }
-  return count;
-}
-
 export function groupScore(p: Progress, itemIds: string[]): { done: number; correct: number; total: number } {
   let done = 0;
   let correct = 0;

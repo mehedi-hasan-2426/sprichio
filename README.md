@@ -17,6 +17,9 @@
 - Writing tasks with a word counter. The model text appears after you submit.
 - A der/die/das drill, and ä ö ü ß buttons for phones without a German keyboard.
 - Checkpoints after topics 4, 8 and 12.
+- A B1 level with 12 more topics, among them work, media, learning, health and
+  the environment. Choose it with the level switch on `/learn`. B1 has no
+  listening or checkpoints yet, and A1 and B2 are marked as coming soon.
 
 Listening is not finished yet. Instructions are in English; reading and writing
 tasks are in German. The checkpoints are self-assessment, not a certificate.

@@ -65,7 +65,7 @@ try {
   assert.match(buildId, /^[A-Za-z0-9_-]{1,128}$/);
   const reading = { id: "5-lesen" };
   const vocab = { id: "1-wortschatz" };
-  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/grammatik/cases/dative", "/woche/1", `/woche/1/${reading.id}`, `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
+  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/grammatik/cases/dative", "/woche/1", `/woche/1/${reading.id}`, "/stufe/b1/1", "/stufe/b1/1/wortschatz", `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/stufe/b1/1.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
   const cookie = async (overrides = {}) => {
     const token = await encode({ secret, maxAge: 8 * 60 * 60, token: { sub: "synthetic-first", email: "first@example.com", provider: "google", verified: true, signedInAt: Date.now(), ...overrides } });
     return `__Secure-next-auth.session-token=${token}`;
@@ -123,8 +123,14 @@ try {
   const levelHome = await request("/learn?level=b1", guestCookie);
   assert.equal(levelHome.status, 200);
   const levelHtml = await levelHome.text();
-  assert.ok(levelHtml.includes("B1 is being written") && levelHtml.includes('id="level-b1"') && !levelHtml.includes("Placement test"));
-  console.log("PASS placement test and unknown or unfinished levels redirect to the level home; B1 renders for guests");
+  assert.ok(levelHtml.includes("Zeit und Alltag") && levelHtml.includes('href="/stufe/b1/1"') && levelHtml.includes('id="level-b1"') && !levelHtml.includes("Placement test"));
+  assert.ok(levelHome.headers.getSetCookie().some((value) => /^sprungbrett\.level=b1; Path=\/; Max-Age=31536000; SameSite=Lax$/.test(value)));
+  const remembered = `${guestCookie}; sprungbrett.level=b1`;
+  assert.ok((await (await request("/learn", remembered)).text()).includes('href="/stufe/b1/1"'));
+  assert.ok((await (await request("/karten", remembered)).text()).includes('"base":"/stufe/b1"'));
+  assert.ok((await (await request("/woche/1", remembered)).text()).includes('"base":"/woche"'));
+  for (const path of ["/stufe/b2/1", "/stufe/zz/1", "/stufe/b1/13", "/stufe/b1/0", "/stufe/b1/1/nope"]) assert.equal((await request(path, guestCookie)).status, 404, path);
+  console.log("PASS placement test and unknown levels redirect; B1 topics render for guests; the level cookie drives navigation; unknown level routes are 404");
   assert.equal((await request("/api/progress", guestCookie)).status, 401);
   assert.equal((await fetch(origin + "/api/progress", { method: "PUT", headers: { cookie: guestCookie, origin: `https://localhost:${port}`, "x-sprungbrett-sync": "1", "content-type": "application/json" }, body: "{}" })).status, 401);
   const guestSession = await (await request("/api/auth/session", guestCookie)).json();

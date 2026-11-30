@@ -4,11 +4,11 @@ import Head from "next/head";
 import "../styles/app.css";
 import { ProgressProvider } from "../src/state/ProgressContext.tsx";
 import { SessionProvider, useSession } from "next-auth/react";
-import { CourseNavigation } from "../src/components/Sidebar.tsx";
+import { CourseNavigation, EMPTY_NAV } from "../src/components/Sidebar.tsx";
 import type { CourseSession } from "../src/server/auth.ts";
-import type { NavWeek } from "../src/lib/weeks.ts";
+import type { CourseNav } from "../src/lib/weeks.ts";
 
-type PageProps = { session?: CourseSession | null; guest?: boolean; courseNav?: NavWeek[] };
+type PageProps = { session?: CourseSession | null; guest?: boolean; courseNav?: CourseNav };
 
 function CourseApp({ Component, pageProps }: AppProps<PageProps>) {
   const { data, status } = useSession();
@@ -18,7 +18,7 @@ function CourseApp({ Component, pageProps }: AppProps<PageProps>) {
     return <main className="session-notice"><h1>Sprichio</h1><p>{status === "loading" ? "Checking your session..." : "Your session has ended."}</p><Link href="/">Return to Sprichio</Link></main>;
   }
   return (
-    <CourseNavigation.Provider value={pageProps.courseNav ?? []}>
+    <CourseNavigation.Provider value={pageProps.courseNav ?? EMPTY_NAV}>
       <ProgressProvider key={accountKey} accountKey={accountKey} guest={pageProps.guest}>
         <Component {...pageProps} />
       </ProgressProvider>

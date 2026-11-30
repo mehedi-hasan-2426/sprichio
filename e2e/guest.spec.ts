@@ -167,7 +167,6 @@ test("guest practice survives returning to the public intro", async ({ page }) =
 
 test("level switch keeps A2 or B1 and shows A1 and B2 as soon", async ({ page }, testInfo) => {
   await enterAsGuest(page);
-  await expect(page).toHaveURL((url) => url.pathname === "/learn" && url.searchParams.get("level") === "a2");
   await expect(page.getByRole("heading", { name: "Learn German", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Today" })).toHaveCount(0);
   await expect(page.locator('a[href="/einstufung"]')).toHaveCount(0);
@@ -194,7 +193,7 @@ test("level switch keeps A2 or B1 and shows A1 and B2 as soon", async ({ page },
   await expect(radio("B1")).toBeChecked();
   await expect(radio("B1")).toBeFocused();
   await expect(page).toHaveURL((url) => url.searchParams.get("level") === "b1");
-  await expect(page.getByRole("heading", { name: "B1 is being written" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Continue: Zeit und Alltag" })).toBeVisible();
   await thumbOver("B1");
   await page.keyboard.press("ArrowRight");
   await expect(radio("A2")).toBeChecked();
@@ -204,22 +203,36 @@ test("level switch keeps A2 or B1 and shows A1 and B2 as soon", async ({ page },
   await page.reload();
   await expect(radio("B1")).toBeChecked();
   await page.locator(".top").getByRole("link", { name: "Learn", exact: true }).click();
-  await expect(page).toHaveURL((url) => url.pathname === "/learn" && url.searchParams.get("level") === "b1");
+  await expect(page).toHaveURL((url) => url.pathname === "/learn");
+  await expect(radio("B1")).toBeChecked();
   for (const appearance of ["light", "dark"]) {
     await page.evaluate((value) => { document.documentElement.dataset.appearance = value; }, appearance);
     await noHorizontalScroll(page);
     await page.screenshot({ path: testInfo.outputPath(`levels-b1-${appearance}.png`), fullPage: true });
   }
-  await page.getByRole("button", { name: "Continue with A2" }).click();
+  await page.getByRole("link", { name: "Open topic 1" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/stufe/b1/1");
+  await expect(page.getByText("B1 · Topic 1 · At your own pace")).toBeVisible();
+  await expect(page.locator('.sidebar a.side-topic-link[href="/stufe/b1/1"]')).toHaveCount(1);
+  await page.goto("/stufe/b1/1/uebungen");
+  const exercise = page.locator("form.item").first();
+  await exercise.getByRole("textbox").first().fill("waren");
+  await exercise.getByRole("button", { name: "Check" }).click();
+  await expect(exercise.locator(".feedback.ok")).toContainText("Correct");
+  await noHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath("b1-exercise.png"), fullPage: true });
+
+  await page.goto("/learn");
+  await radio("A2").check();
   await expect(radio("A2")).toBeChecked();
-  await expect(radio("A2")).toBeFocused();
   await expect(page.getByRole("heading", { name: /^Continue:/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Short day, 15 minutes" })).toHaveAttribute("href", "/kurz");
 
   await page.goto("/einstufung");
   await expect(page).toHaveURL((url) => url.pathname === "/learn");
   await page.goto("/learn?level=b2");
-  await expect(page).toHaveURL((url) => url.pathname === "/learn" && url.searchParams.get("level") === "a2");
+  await expect(page).toHaveURL((url) => url.pathname === "/learn");
+  await expect(radio("A2")).toBeChecked();
   await page.goto("/plan");
   await expect(page.getByText("Einstufungstest")).toHaveCount(0);
 
