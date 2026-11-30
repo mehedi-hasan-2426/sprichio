@@ -86,7 +86,7 @@ test("guest sign-in control stays visible and stable while hovering", async ({ p
   }
   await link.click();
   await expect(page).toHaveURL((url) => url.pathname === "/");
-  await expect(page.getByRole("button", { name: "Google sign-in", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in with Google", exact: true })).toBeVisible();
 });
 
 test("public intro is indexable, interactive and private-data free", async ({ page, request }, testInfo) => {
@@ -102,6 +102,7 @@ test("public intro is indexable, interactive and private-data free", async ({ pa
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   await expect(page.locator(".landing")).not.toContainText("A2");
+  await expect(page.getByRole("img", { name: "Anna and Max at a café table" })).toBeVisible();
   await expect(page.locator("canvas.particles, .signin-screen, .signin-content")).toHaveCount(0);
   const bootstrap = JSON.parse(await page.locator("#__NEXT_DATA__").textContent() ?? "{}") as { props: { pageProps: Record<string, unknown> } };
   expect(Object.keys(bootstrap.props.pageProps).sort()).toEqual(["configured", "denied"]);
@@ -303,6 +304,7 @@ test("public intro stays still with reduced motion", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("canvas")).toHaveCount(0);
   expect(await page.locator(".landing-hero").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  expect(await page.locator(".landing-hero-content").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
   await noHorizontalScroll(page);
 });
 

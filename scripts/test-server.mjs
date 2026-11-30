@@ -55,7 +55,7 @@ try {
   const introHtml = await introResponse.text();
   const bootstrap = introHtml.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(bootstrap, "Public intro has no Next bootstrap data");
-  assert.ok(introHtml.includes("Start practising") && introHtml.includes("Google sign-in"));
+  assert.ok(introHtml.includes("Start practising") && introHtml.includes("Sign in with Google"));
   assert.ok(introHtml.includes('id="intro-title"') && !introHtml.includes("A2"));
   assert.ok(introHtml.includes('rel="canonical" href="https://sprichio.de/"'));
   assert.ok(!introHtml.includes('name="robots" content="noindex'));
@@ -196,7 +196,7 @@ try {
     assert.equal(signIn.headers.get("location"), "/");
     const intro = await request("/", inactive);
     assert.equal(intro.status, 200);
-    assert.ok((await intro.text()).includes("Google sign-in"));
+    assert.ok((await intro.text()).includes("Sign in with Google"));
   }
   console.log("PASS approved accounts reach the private dashboard; legacy sign-in redirects all visitors to the public intro");
   for (const [target, expected] of [["/", "/"], ["/learn", "/learn"], ["/signin", "/signin"], ["https://evil.example/", "/"], ["//evil.example/", "/"]]) {
