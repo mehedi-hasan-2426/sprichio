@@ -376,6 +376,28 @@ test("writing shows one task at a time", async ({ page }) => {
   await expect(page.getByText(/^Task 2 of \d+$/)).toBeVisible();
 });
 
+test("B1 reading keeps text and questions together and explains answers from the text", async ({ page }, testInfo) => {
+  await enterAsGuest(page);
+  await page.goto("/stufe/b1/9/lesen");
+  const pair = page.locator(".read-pair").nth(1);
+  const [text, tasks] = await Promise.all([pair.locator(".read-text").boundingBox(), pair.locator(".read-tasks").boundingBox()]);
+  if (!text || !tasks) throw new Error("reading layout missing");
+  if (testInfo.project.name === "desktop") expect(tasks.x).toBeGreaterThan(text.x + text.width);
+  else {
+    expect(tasks.y).toBeGreaterThanOrEqual(text.y + text.height);
+    await expect(pair.getByRole("link", { name: "Back to the text" })).toBeVisible();
+  }
+  const question = pair.locator("fieldset.item").first();
+  const wrong = question.getByRole("button", { name: /Detlef/ });
+  await wrong.click();
+  await question.getByRole("button", { name: /Robert/ }).click();
+  await expect(question).toContainText("keine größere Wohnung leisten konnten");
+  await noHorizontalScroll(page);
+  await page.goto("/stufe/b1/9/schreiben");
+  await expect(page.locator(".task-points li")).toHaveCount(4);
+  await noHorizontalScroll(page);
+});
+
 test("flashcards page loads for guests", async ({ page }) => {
   await enterAsGuest(page);
   await page.goto("/karten");

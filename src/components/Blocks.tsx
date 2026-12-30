@@ -24,10 +24,61 @@ export function InlineText({ segs }: { segs: Inline[] }) {
   );
 }
 
-export function Blocks({ blocks, items, renderItem, idPrefix }: { blocks: Block[]; items?: Record<string, Item>; renderItem?: (item: Item) => ReactNode; idPrefix?: string }) {
+interface Group {
+  start: number;
+  blocks: Block[];
+  pair: boolean;
+}
+
+export const isPaired = (blocks: Block[]) => blocks.some((block) => block.kind === "quote" && block.pair);
+
+function groupBlocks(blocks: Block[]): Group[] {
+  const groups: Group[] = [];
+  blocks.forEach((block, k) => {
+    const next = blocks[k + 1];
+    const pair = block.kind === "h" && next?.kind === "quote" && next.pair === true;
+    const last = groups[groups.length - 1];
+    if (!last || pair || (last.pair && block.kind === "h")) groups.push({ start: k, blocks: [block], pair });
+    else last.blocks.push(block);
+  });
+  return groups;
+}
+
+export function Blocks({ blocks, items, renderItem, idPrefix }: BlocksProps) {
+  if (!isPaired(blocks)) return <BlockList blocks={blocks} items={items} renderItem={renderItem} idPrefix={idPrefix} start={0} />;
   return (
     <>
-      {blocks.map((b, k) => {
+      {groupBlocks(blocks).map((group) => {
+        const list = (part: Block[], start: number) => <BlockList blocks={part} items={items} renderItem={renderItem} idPrefix={idPrefix} start={start} />;
+        const [title] = group.blocks;
+        if (!group.pair || title?.kind !== "h") return <div key={group.start}>{list(group.blocks, group.start)}</div>;
+        const label = title.text.map((segment) => segment.t).join("");
+        return (
+          <div key={group.start} className="read-pair">
+            <div className="read-text" role="region" aria-label={`Text: ${label}`} tabIndex={0}>{list(group.blocks.slice(0, 2), group.start)}</div>
+            <div className="read-tasks">
+              {list(group.blocks.slice(2), group.start + 2)}
+              {idPrefix ? <a className="read-back" lang="en" href={`#${idPrefix}-${group.start}`}>Back to the text</a> : null}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+interface BlocksProps {
+  blocks: Block[];
+  items?: Record<string, Item>;
+  renderItem?: (item: Item) => ReactNode;
+  idPrefix?: string;
+}
+
+function BlockList({ blocks, items, renderItem, idPrefix, start }: BlocksProps & { start: number }) {
+  return (
+    <>
+      {blocks.map((b, index) => {
+        const k = index + start;
         switch (b.kind) {
           case "h":
             return (
@@ -82,7 +133,7 @@ export function Blocks({ blocks, items, renderItem, idPrefix }: { blocks: Block[
             return (
               <blockquote key={k}>
                 {b.lines.map((l, j) => (
-                  <p key={j}>
+                  <p key={j} className={b.pair ? "pre" : undefined}>
                     <InlineText segs={l} />
                   </p>
                 ))}

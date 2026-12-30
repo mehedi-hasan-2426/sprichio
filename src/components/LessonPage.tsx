@@ -5,6 +5,7 @@ import { Layout } from "./Layout.tsx";
 import { SectionView } from "./SectionView.tsx";
 import type { WritingRubric } from "./SectionView.tsx";
 import type { Neighbour } from "./TopicPage.tsx";
+import { isPaired } from "./Blocks.tsx";
 import { sectionTitle, weekTitle } from "../lib/weeks.ts";
 
 export interface LessonProps {
@@ -23,11 +24,13 @@ export interface LessonProps {
 
 export function LessonPage({ label, base, n, unit, section, rubric, prev, next, index, total }: LessonProps) {
   const outline = section.blocks.flatMap((b, k) => (b.kind === "h" ? [{ id: `h-${k}`, label: b.text.map((s) => s.t).join("") }] : []));
+  const paired = isPaired(section.blocks);
+  const side = outline.length > 1 && !paired;
   const week = weekTitle(unit.title).german;
   const title = sectionTitle(section.title);
   return (
     <Layout title={`${title} · Topic ${n}`}>
-      <div className={outline.length > 1 ? "lesson-grid" : undefined}>
+      <div className={side ? "lesson-grid" : paired ? "lesson-wide" : undefined}>
         <article>
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/plan">Topics</Link> <span aria-hidden="true">/</span> <Link href={`${base}/${n}`}>Topic {n}: {week}</Link>{" "}
@@ -35,6 +38,11 @@ export function LessonPage({ label, base, n, unit, section, rubric, prev, next, 
           </nav>
           <p className="eyebrow">{label} · Topic {n} · Lesson {index + 1} of {total}</p>
           <h1>{title}</h1>
+          {paired && outline.length > 1 ? (
+            <nav className="toc" aria-label="On this page">
+              {outline.map((h) => <a key={h.id} href={`#${h.id}`}>{h.label}</a>)}
+            </nav>
+          ) : null}
           <div className={`lesson-content role-${section.role}`}>
             <SectionView key={`${unit.id}-${section.id}`} unit={unit} section={section} rubric={rubric} idPrefix="h" />
           </div>
@@ -43,7 +51,7 @@ export function LessonPage({ label, base, n, unit, section, rubric, prev, next, 
             {next ? <Link href={next.href}>{next.label} →</Link> : null}
           </nav>
         </article>
-        {outline.length > 1 ? (
+        {side ? (
           <nav className="outline" aria-label="On this page">
             <p className="eyebrow">On this page</p>
             <ul>
