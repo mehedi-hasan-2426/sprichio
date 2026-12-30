@@ -55,7 +55,7 @@ try {
   const introHtml = await introResponse.text();
   const bootstrap = introHtml.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(bootstrap, "Public intro has no Next bootstrap data");
-  assert.ok(introHtml.includes("Start practising") && introHtml.includes("Google sign-in"));
+  assert.ok(introHtml.includes("Start practising") && introHtml.includes("Sign in with Google"));
   assert.ok(introHtml.includes('id="intro-title"') && !introHtml.includes("A2"));
   assert.ok(introHtml.includes('rel="canonical" href="https://sprichio.de/"'));
   assert.ok(!introHtml.includes('name="robots" content="noindex'));
@@ -65,7 +65,7 @@ try {
   assert.match(buildId, /^[A-Za-z0-9_-]{1,128}$/);
   const reading = { id: "5-lesen" };
   const vocab = { id: "1-wortschatz" };
-  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/einstufung", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/grammatik/cases/dative", "/woche/1", `/woche/1/${reading.id}`, `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
+  const routes = ["/learn", "/karten", "/fortschritt", "/info", "/plan", "/artikel", "/kurz", "/checkpoint/1", "/material/wortschatz", "/material/grammatik", "/material/grammatik?level=b1", "/grammatik/cases/dative", "/grammatik/clauses/relative", "/woche/1", `/woche/1/${reading.id}`, "/stufe/b1/1", "/stufe/b1/1/wortschatz", `/_next/data/${buildId}/learn.json`, `/_next/data/${buildId}/woche/1.json`, `/_next/data/${buildId}/woche/1/${reading.id}.json`, `/_next/data/${buildId}/stufe/b1/1.json`, `/_next/data/${buildId}/grammatik/cases/dative.json`];
   const cookie = async (overrides = {}) => {
     const token = await encode({ secret, maxAge: 8 * 60 * 60, token: { sub: "synthetic-first", email: "first@example.com", provider: "google", verified: true, signedInAt: Date.now(), ...overrides } });
     return `__Secure-next-auth.session-token=${token}`;
@@ -81,6 +81,7 @@ try {
     assert.ok(!body.includes("Zusatztraining") && !body.includes("Mein Alltag beginnt früh."), `Course content leaked: ${path}`);
   };
   for (const route of routes) await denied(route);
+  await denied("/einstufung");
   const publicData = await (await request(`/_next/data/${buildId}/index.json`)).json();
   assert.deepEqual(Object.keys(publicData.pageProps).sort(), ["configured", "denied"]);
   const sitemap = await (await request("/sitemap.xml")).text();
@@ -113,6 +114,23 @@ try {
     assert.ok(body.includes('"guest":true'), `Missing guest state: ${route}`);
     assert.ok(!body.includes("Saved to cloud"), `False cloud-save claim: ${route}`);
   }
+  for (const path of ["/einstufung", "/learn?level=a1", "/learn?level=b2", "/learn?level=c1", "/learn?level=a2&level=b1"]) {
+    const response = await request(path, guestCookie);
+    assert.equal(response.status, 307, `Expected redirect: ${path}`);
+    assert.equal(response.headers.get("location"), "/learn", path);
+    assert.match(response.headers.get("cache-control") ?? "", /private.*no-store/);
+  }
+  const levelHome = await request("/learn?level=b1", guestCookie);
+  assert.equal(levelHome.status, 200);
+  const levelHtml = await levelHome.text();
+  assert.ok(levelHtml.includes("Zeit und Alltag") && levelHtml.includes('href="/stufe/b1/1"') && levelHtml.includes('id="level-b1"') && !levelHtml.includes("Placement test"));
+  assert.ok(levelHome.headers.getSetCookie().some((value) => /^sprungbrett\.level=b1; Path=\/; Max-Age=31536000; SameSite=Lax$/.test(value)));
+  const remembered = `${guestCookie}; sprungbrett.level=b1`;
+  assert.ok((await (await request("/learn", remembered)).text()).includes('href="/stufe/b1/1"'));
+  assert.ok((await (await request("/karten", remembered)).text()).includes('"base":"/stufe/b1"'));
+  assert.ok((await (await request("/woche/1", remembered)).text()).includes('"base":"/woche"'));
+  for (const path of ["/stufe/b2/1", "/stufe/zz/1", "/stufe/b1/13", "/stufe/b1/0", "/stufe/b1/1/nope"]) assert.equal((await request(path, guestCookie)).status, 404, path);
+  console.log("PASS placement test and unknown levels redirect; B1 topics render for guests; the level cookie drives navigation; unknown level routes are 404");
   assert.equal((await request("/api/progress", guestCookie)).status, 401);
   assert.equal((await fetch(origin + "/api/progress", { method: "PUT", headers: { cookie: guestCookie, origin: `https://localhost:${port}`, "x-sprungbrett-sync": "1", "content-type": "application/json" }, body: "{}" })).status, 401);
   const guestSession = await (await request("/api/auth/session", guestCookie)).json();
@@ -149,9 +167,20 @@ try {
   assert.ok(grammarHtml.includes("Dative case") && grammarHtml.includes("How it works") && grammarHtml.includes("Common mistakes"));
   assert.ok(!grammarHtml.includes("The rule in short"));
   assert.ok(!grammarHtml.includes("Week 1") && !grammarHtml.includes("of 12"));
+  const chooser = await (await request("/material/grammatik", firstCookie)).text();
+  assert.ok(chooser.includes('href="/material/grammatik?level=a2"') && chooser.includes('href="/material/grammatik?level=b1"') && !chooser.includes('href="/grammatik/'));
+  const b1Grammar = await (await request("/material/grammatik?level=b1", firstCookie)).text();
+  assert.ok(b1Grammar.includes("B1 grammar") && b1Grammar.includes('href="/grammatik/passive-voice/present"') && b1Grammar.includes('href="/grammatik/clauses/relative"'));
+  const a2Grammar = await (await request("/material/grammatik?level=a2", firstCookie)).text();
+  assert.ok(a2Grammar.includes('href="/grammatik/cases/dative"') && !a2Grammar.includes("passive-voice") && !/Extension/.test(a2Grammar));
+  const moved = await (await request("/grammatik/passive-voice/present", firstCookie)).text();
+  assert.ok(moved.includes('"level":"B1"') && !moved.includes('"level":"Extension"') && !/Optional extension/i.test(moved));
+  const badLevel = await request("/material/grammatik?level=zz", firstCookie);
+  assert.equal(badLevel.status, 307);
+  assert.equal(badLevel.headers.get("location"), "/material/grammatik");
   const planHtml = await (await request("/plan", firstCookie)).text();
   assert.ok(planHtml.includes("Your learning path") && !/12.week|Week 1/.test(planHtml));
-  console.log("PASS authenticated grammar and self-paced learning path render without a fixed-week schedule");
+  console.log("PASS authenticated grammar asks for a level first, lists A2 and B1 separately, and the self-paced learning path renders without a fixed-week schedule");
   for (const active of [firstCookie, secondCookie]) {
     const signIn = await request("/signin", active);
     assert.equal(signIn.status, 307);
@@ -159,7 +188,7 @@ try {
     assert.match(signIn.headers.get("cache-control") ?? "", /private.*no-store/);
     const home = await request("/learn", active);
     assert.equal(home.status, 200);
-    assert.match(await home.text(), /<h1>Today<\/h1>/);
+    assert.match(await home.text(), /Learn German<\/h1>/);
   }
   for (const inactive of [undefined, await cookie({ email: "other@example.com" }), await cookie({ signedInAt: Date.now() - 8 * 60 * 60 * 1000 })]) {
     const signIn = await request("/signin", inactive);
@@ -167,7 +196,7 @@ try {
     assert.equal(signIn.headers.get("location"), "/");
     const intro = await request("/", inactive);
     assert.equal(intro.status, 200);
-    assert.ok((await intro.text()).includes("Google sign-in"));
+    assert.ok((await intro.text()).includes("Sign in with Google"));
   }
   console.log("PASS approved accounts reach the private dashboard; legacy sign-in redirects all visitors to the public intro");
   for (const [target, expected] of [["/", "/"], ["/learn", "/learn"], ["/signin", "/signin"], ["https://evil.example/", "/"], ["//evil.example/", "/"]]) {

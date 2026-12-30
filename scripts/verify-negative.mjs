@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { ROOT } from "./verify.mjs";
 
-const SKIP = new Set(["node_modules", ".next", "out", ".git"]);
+const SKIP = new Set(["node_modules", ".next", "out", ".git", ".course-sources"]);
 const edit = (dir, file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), "utf8")));
 
 const mutations = [

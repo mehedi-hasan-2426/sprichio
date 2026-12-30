@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays, dueCards, newCardAllowance, review, MAX_NEW_PER_DAY } from "../src/lib/leitner.ts";
 import { advise, percent } from "../src/lib/checkpoint.ts";
-import { guessTag, suggest } from "../src/lib/tags.ts";
+import { guessTag } from "../src/lib/tags.ts";
 
 test("correct answers move a card through 1, 3, 7, 14, 30 days", () => {
   const today = "2026-10-26";
@@ -62,21 +62,4 @@ test("error tagging", () => {
   assert.equal(guessTag("Ordne: kann / heute / ich", "Ich kann heute nicht.", "Quiz"), "VP");
   assert.equal(guessTag("Wann ___ du ___? (aufstehen)", "stehst … auf", "Quiz"), "VF");
   assert.equal(guessTag("Wie viel?", "3", "Hören"), "HÖ");
-});
-
-test("suggestions need at least three recent mistakes in a category", () => {
-  const now = Date.UTC(2026, 9, 26);
-  const day = 24 * 3600 * 1000;
-  const list = suggest(
-    [
-      { tag: "KA", at: now - day },
-      { tag: "KA", at: now - 2 * day },
-      { tag: "KA", at: now - 3 * day },
-      { tag: "VP", at: now - day },
-      { tag: "VP", at: now - 40 * day },
-      { tag: "VP", at: now - 41 * day },
-    ],
-    now,
-  );
-  assert.deepEqual(list.map((s) => s.tag), ["KA"]);
 });

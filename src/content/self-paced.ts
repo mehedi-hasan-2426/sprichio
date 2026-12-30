@@ -32,7 +32,7 @@ export function makeSelfPaced(course: Course): void {
       { kind: "p", text: [{ t: "Work at your own pace. Choose a topic, read its explanations, practise, and return whenever you need a review. There is no fixed completion schedule." }] },
       { kind: "h", text: [{ t: "Choose your next step" }] },
       { kind: "list", items: [
-        [{ t: "Start with the placement test", href: "/einstufung" }],
+        [{ t: "Choose your level and topic", href: "/learn" }],
         [{ t: "Practise grammar by subject", href: "/material/grammatik" }],
         [{ t: "Review vocabulary with flashcards", href: "/karten" }],
         [{ t: "Check your saved progress", href: "/fortschritt" }],

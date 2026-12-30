@@ -1,4 +1,4 @@
-import type { Course, GrammarTopic, Item, Category } from "../lib/types.ts";
+import type { Course, GrammarLesson, GrammarTopic, Item, Category } from "../lib/types.ts";
 import { LESSONS } from "./grammar-lessons.ts";
 import { MORE_ROWS } from "./grammar-more.ts";
 import { PREPOSITION_TOPICS } from "./grammar-prepositions.ts";
@@ -13,7 +13,6 @@ export interface Topic {
   summary: string;
   rule: string;
   tag: Category;
-  extension?: boolean;
   rows: Row[];
 }
 
@@ -144,22 +143,6 @@ const core: Topic[] = [
       ["Ordnen Sie: er / Lehrer / werden. (Präsens)", "Er wird Lehrer."],
       ["Ordnen Sie: wir / bald / Eltern / werden. (Präsens)", "Wir werden bald Eltern."],
       ["Schreiben Sie im Perfekt: Sie wird Ärztin.", "Sie ist Ärztin geworden."],
-    ],
-  },
-  {
-    slug: "verbs/lassen", title: "Lassen constructions", group: "Verbs", tag: "VF", extension: true,
-    summary: "Allowing something or having a service done.",
-    rule: "Lassen combines with an infinitive without zu: Ich lasse das Fahrrad reparieren. It can mean allow, leave, or have something done. Forms include du lässt and er lässt. These service constructions are optional extension practice, not a required A2 exam claim.",
-    rows: [
-      ["Ich lasse mein Fahrrad ___.", "reparieren", ["repariert", "reparieren", "zu reparieren"]],
-      ["Er ___ die Tür offen.", "lässt", ["lasst", "lassen", "lässt"]],
-      ["Wir lassen die Kinder ___.", "spielen", ["spielen", "gespielt", "zu spielen"]],
-      ["Du ___ deine Haare schneiden. (lassen)", "lässt"],
-      ["Ihr ___ das Auto waschen. (lassen)", "lasst"],
-      ["Ich lasse den Mantel ___. (reinigen)", "reinigen"],
-      ["Ordnen Sie: sie / lässt / die Schuhe / reparieren.", "Sie lässt die Schuhe reparieren."],
-      ["Ordnen Sie: wir / lassen / das Fenster / offen.", "Wir lassen das Fenster offen."],
-      ["Ordnen Sie: du / lässt / das Fahrrad / hier.", "Du lässt das Fahrrad hier."],
     ],
   },
   {
@@ -355,70 +338,6 @@ const core: Topic[] = [
     ],
   },
   {
-    slug: "passive-voice/present", title: "Passive: present", group: "Passive voice", tag: "VF", extension: true,
-    summary: "Optional introduction to actions with werden + participle.",
-    rule: "The action passive uses werden plus Partizip II. The active accusative object becomes the passive subject: Der Koch macht die Suppe → Die Suppe wird gemacht. This is optional extension work beyond the core A2 path; distinguish an action from a resulting state with sein.",
-    rows: [
-      ["Die Tür ___ geöffnet. (Vorgangspassiv)", "wird", ["ist", "wird", "hat"]],
-      ["Die Briefe ___ heute verschickt.", "werden", ["wird", "werdet", "werden"]],
-      ["Das Auto wird ___.", "repariert", ["reparieren", "repariert", "reparierte"]],
-      ["Der Salat ___ frisch gemacht. (werden)", "wird"],
-      ["Die Zimmer werden ___. (putzen)", "geputzt"],
-      ["Die Rechnung wird ___. (bezahlen)", "bezahlt"],
-      ["Schreiben Sie im Präsens Passiv: Man öffnet den Laden.", "Der Laden wird geöffnet."],
-      ["Schreiben Sie im Präsens Passiv: Man wäscht die Autos.", "Die Autos werden gewaschen."],
-      ["Schreiben Sie im Präsens Passiv: Man repariert das Fahrrad.", "Das Fahrrad wird repariert."],
-    ],
-  },
-  {
-    slug: "passive-voice/simple-past", title: "Passive: simple past", group: "Passive voice", tag: "VF", extension: true,
-    summary: "Optional practice with wurde and wurden.",
-    rule: "Präteritum passive uses wurde/wurdest/wurde/wurden/wurdet/wurden plus Partizip II. The participle remains at the end. This is extension practice rather than a required core A2 examination target.",
-    rows: [
-      ["Der Brief ___ gestern geschickt.", "wurde", ["wird", "wurde", "worden"]],
-      ["Die Fenster ___ am Montag geputzt.", "wurden", ["wurde", "werden", "wurden"]],
-      ["Das Fahrrad wurde ___.", "repariert", ["reparieren", "reparierte", "repariert"]],
-      ["Der Laden ___ um acht geöffnet. (werden, Präteritum)", "wurde"],
-      ["Die Pakete ___ gestern gebracht. (werden, Präteritum)", "wurden"],
-      ["Die Rechnung wurde ___. (bezahlen)", "bezahlt"],
-      ["Schreiben Sie im Präteritum Passiv: Man öffnete die Tür.", "Die Tür wurde geöffnet."],
-      ["Schreiben Sie im Präteritum Passiv: Man kochte die Suppe.", "Die Suppe wurde gekocht."],
-      ["Schreiben Sie im Präteritum Passiv: Man putzte die Zimmer.", "Die Zimmer wurden geputzt."],
-    ],
-  },
-  {
-    slug: "passive-voice/future", title: "Passive: future", group: "Passive voice", tag: "VF", extension: true,
-    summary: "Optional advanced sentence frames with werden twice.",
-    rule: "Futur I passive uses a conjugated werden, the action participle, and final werden: Der Laden wird geöffnet werden. The repeated auxiliary is grammatical. This advanced extension is not presented as an A2 exam requirement; everyday future meaning can often use present passive with a time phrase.",
-    rows: [
-      ["Der Laden ___ morgen geöffnet werden.", "wird", ["werden", "wird", "worden"]],
-      ["Die Briefe werden morgen verschickt ___.", "werden", ["worden", "wurde", "werden"]],
-      ["Das Haus wird später ___ werden.", "verkauft", ["verkaufen", "verkauft", "verkaufte"]],
-      ["Die Zimmer ___ gereinigt werden. (Futur I Passiv)", "werden"],
-      ["Das Auto wird repariert ___. (Futur I Passiv)", "werden"],
-      ["Der Antrag wird morgen ___ werden. (prüfen)", "geprüft"],
-      ["Setzen Sie ins Futur I Passiv: Die Tür wird geöffnet.", "Die Tür wird geöffnet werden."],
-      ["Setzen Sie ins Futur I Passiv: Die Häuser werden gebaut.", "Die Häuser werden gebaut werden."],
-      ["Setzen Sie ins Futur I Passiv: Das Paket wird geliefert.", "Das Paket wird geliefert werden."],
-    ],
-  },
-  {
-    slug: "passive-voice/perfect", title: "Passive: perfect", group: "Passive voice", tag: "VF", extension: true,
-    summary: "Optional practice with ist/sind + participle + worden.",
-    rule: "Perfekt action passive uses sein + Partizip II + worden, not geworden: Die Tür ist geöffnet worden. Geworden belongs to werden meaning become. These multi-part forms are optional advanced extension practice, not a required core A2 target.",
-    rows: [
-      ["Die Tür ___ geöffnet worden.", "ist", ["hat", "ist", "wird"]],
-      ["Die Briefe sind verschickt ___.", "worden", ["geworden", "wurden", "worden"]],
-      ["Das Auto ist ___ worden.", "repariert", ["reparieren", "repariert", "reparierte"]],
-      ["Die Fenster ___ geputzt worden.", "sind"],
-      ["Die Rechnung ist bezahlt ___.", "worden"],
-      ["Das Essen ist ___ worden. (kochen)", "gekocht"],
-      ["Setzen Sie ins Perfekt Passiv: Der Laden wird geöffnet.", "Der Laden ist geöffnet worden."],
-      ["Setzen Sie ins Perfekt Passiv: Die Pakete werden gebracht.", "Die Pakete sind gebracht worden."],
-      ["Setzen Sie ins Perfekt Passiv: Das Fahrrad wird repariert.", "Das Fahrrad ist repariert worden."],
-    ],
-  },
-  {
     slug: "adjectives/endings", title: "Adjective endings", group: "Adjectives", tag: "KA",
     summary: "Everyday descriptions after definite and indefinite articles.",
     rule: "Adjective endings depend on article, case, gender and number. Compare der rote Mantel, ein roter Mantel, den roten Mantel, einen roten Mantel, mit dem roten Mantel. Use the whole noun phrase, not the adjective alone, to choose an ending.",
@@ -489,24 +408,25 @@ function toItem(topic: Topic, index: number, level: Level, [prompt, answer, opti
   };
 }
 
+export function buildGrammarTopic(topic: Topic, level: string, lesson: GrammarLesson | null, more: ExtraRow[] = [], source: string | null = null): GrammarTopic {
+  const third = topic.rows.length / 3;
+  const base = topic.rows.map((row, index) => toItem(topic, index, index < third ? "easy" : index < third * 2 ? "medium" : "hard", row));
+  const extra = more.map(([difficulty, ...row], index) => toItem(topic, topic.rows.length + index, difficulty, row));
+  const items = [...base, ...extra]
+    .sort((a, b) => rank[a.difficulty ?? "hard"] - rank[b.difficulty ?? "hard"])
+    .map((item, index) => ({ ...item, n: index + 1 }));
+  if (items.length !== 15 || !Number.isInteger(third)) throw new Error(`Grammar topic needs 15 exercises: ${topic.slug}`);
+  return { slug: topic.slug, title: topic.title, group: topic.group, level, summary: topic.summary, rule: topic.rule, source, lesson, items };
+}
+
 export function createGrammarTopics(): GrammarTopic[] {
-  return topics.map((topic) => {
-    const third = topic.rows.length / 3;
-    const base = topic.rows.map((row, index) => toItem(topic, index, index < third ? "easy" : index < third * 2 ? "medium" : "hard", row));
-    const extra = (MORE_ROWS[topic.slug] ?? []).map(([level, ...row], index) => toItem(topic, topic.rows.length + index, level, row));
-    const items = [...base, ...extra]
-      .sort((a, b) => rank[a.difficulty ?? "hard"] - rank[b.difficulty ?? "hard"])
-      .map((item, index) => ({ ...item, n: index + 1 }));
-    if (items.length !== 15 || !Number.isInteger(third)) throw new Error(`Grammar topic needs 15 exercises: ${topic.slug}`);
-    return {
-      slug: topic.slug, title: topic.title, group: topic.group,
-      level: topic.extension ? "Extension" : "A2",
-      summary: topic.summary, rule: topic.rule,
-      source: ["Adjectives", "Requests and advice", "Prepositions"].includes(topic.group) ? null : `https://studygerman.io/exercises/grammar/${topic.slug}`,
-      lesson: LESSONS[topic.slug] ?? null,
-      items,
-    };
-  });
+  return topics.map((topic) => buildGrammarTopic(
+    topic,
+    "A2",
+    LESSONS[topic.slug] ?? null,
+    MORE_ROWS[topic.slug],
+    ["Adjectives", "Requests and advice", "Prepositions"].includes(topic.group) ? null : `https://studygerman.io/exercises/grammar/${topic.slug}`,
+  ));
 }
 
 export function addGrammarPractice(course: Course): void {
@@ -515,8 +435,7 @@ export function addGrammarPractice(course: Course): void {
   if (overview) {
     overview.title = "Grammar exercises";
     overview.blocks = [
-      { kind: "p", text: [{ t: "Choose a grammar topic and practise at your own pace. Each topic explains the rule with translated examples, shows it in a table or picture, lists common mistakes and ends with 15 exercises from easy to hard." }] },
-      { kind: "p", text: [{ t: "A2 topics form the core path. Extension topics include additional structures and are not presented as official A2 examination requirements." }] },
+      { kind: "p", text: [{ t: "Choose an A2 grammar topic and practise at your own pace. Each topic explains the rule with translated examples, shows it in a table or picture, lists common mistakes and ends with 15 exercises from easy to hard." }] },
     ];
   }
 }

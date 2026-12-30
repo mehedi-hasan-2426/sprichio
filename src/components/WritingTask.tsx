@@ -28,6 +28,11 @@ export function WritingTask({ task, criteria, max, checklist }: { task: Task; cr
       <p className="task">
         <InlineText segs={task.prompt} />
       </p>
+      {task.points?.length ? (
+        <ul className="task-points" lang="de">
+          {task.points.map((point) => <li key={point}>{point}</li>)}
+        </ul>
+      ) : null}
       <label htmlFor={task.id}>Your text (in German)</label>
       <textarea id={task.id} lang="de" rows={8} maxLength={MAX} value={text} readOnly={submitted} onChange={(e) => saveDraft(e.target.value)} />
       <p className={inRange ? "muted" : "muted warn"}>

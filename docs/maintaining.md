@@ -51,6 +51,23 @@ node scripts/test-server.mjs # production-route tests with synthetic sessions
    Old checkpoint scores stay in saved progress but do not grade the new tasks.
    These are original telc-aligned practice tasks, not complete official mock
    exams; the longer checkpoint texts are labelled A2 stretch practice.
+8. Other levels are written directly as typed data in `src/content/levels/<id>/`.
+   `buildLevel` in `src/content/levels/build.ts` turns each into
+   `content/generated/<id>.json` with the same sections as A2 and fails on a
+   wrong answer option, a gap count mismatch or a model text outside its word
+   range. B1 has 12 original topics with 30 words each (extra words in
+   `src/content/levels/b1/words.ts`) and 21 grammar topics in
+   `src/content/levels/b1/grammar-*.ts`; listening and checkpoints are not built yet.
+   `src/content/levels/b1/practice-*.ts` adds sentence building (IDs `-s-`), a gap
+   text (`-b-`), words in context (`-w-`) and a long reading (`-t-`) to every topic.
+   In gap texts and long readings the correct option comes first in the source and
+   is shuffled per ID. The build fails if a gap has no answer or if the quoted
+   evidence for a reading answer is not in the text.
+   Lassen and the passive moved from the A2 list to B1 with their exercise IDs
+   unchanged, so saved answers still count. `/material/grammatik` asks for a level
+   first; `?level=a2` or `?level=b1` opens that level's topics.
+   To add B2, create `src/content/levels/b2/`, add it to
+   `src/content/levels/index.ts` and set `available: true` in `src/lib/levels.ts`.
 
 The [learning references](learning-sources.md) record sources used for the
 initial enrichment. Additional practice links are available inside grammar topics.
@@ -62,7 +79,19 @@ public configuration flags, not sessions, learner progress or course data.
 Its canonical URL is `https://sprichio.de/`; the sitemap allowlist contains only
 that URL. Robots directives supplement, never replace, access control.
 The legacy `/signin` URL redirects to the introduction; guest and Google entry
-continue to the protected `/learn` dashboard.
+continue to the protected `/learn` level home. Its switch offers A2 and B1, with
+A1 and B2 shown as coming soon. The chosen level is kept in the URL
+(`?level=a2` or `?level=b1`) and in the same-site `sprungbrett.level` cookie,
+which accepts only listed level IDs; other values redirect to `/learn`. A2 topics
+stay at `/woche/<n>`; other levels use `/stufe/<level>/<n>`. The former placement test route `/einstufung` redirects to
+`/learn`; saved placement answers stay in progress data and exports.
+
+The document head advertises the stable `/apple-touch-icon.png` as a square
+180-by-180 PNG favicon for search compatibility, alongside `/favicon.svg` for
+SVG-capable browsers. Keep both assets publicly crawlable. After changing icons,
+request indexing of `https://sprichio.de/` through Google Search Console's URL
+Inspection tool. Google may take days to weeks to refresh its favicon and does
+not guarantee display; see [Google's favicon guidance](https://developers.google.com/search/docs/appearance/favicon-in-search).
 
 Server rendering with an account or explicit guest check on every course page and
 Next data request; no static course export or publicly bundled lesson data. Guest

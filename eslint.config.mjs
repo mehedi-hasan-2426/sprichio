@@ -4,7 +4,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 import reactHooks from "eslint-plugin-react-hooks";
 
 export default tseslint.config(
-  { ignores: [".next/**", "out/**", "node_modules/**", "content/generated/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "out/**", "node_modules/**", "content/generated/**", "next-env.d.ts", "test-results/**", ".github/skills/**", ".course-sources/**"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

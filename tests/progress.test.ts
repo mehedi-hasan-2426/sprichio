@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emptyProgress, groupScore, itemState, load, parseImport, recordAnswer, save, streak, MAX_IMPORT_BYTES } from "../src/lib/progress.ts";
+import { emptyProgress, groupScore, itemState, load, parseImport, recordAnswer, save, MAX_IMPORT_BYTES } from "../src/lib/progress.ts";
 import { gradeItem, step } from "../src/lib/grade.ts";
 import type { Item } from "../src/lib/types.ts";
 
@@ -91,12 +91,6 @@ test("load falls back to empty progress on corrupt storage", () => {
 test("save reports a full or blocked storage instead of throwing", () => {
   const full = { setItem: () => { throw new Error("QuotaExceededError"); } };
   assert.equal(save(full, emptyProgress()), false);
-});
-
-test("streak counts consecutive days ending today or yesterday", () => {
-  assert.equal(streak(["2026-10-24", "2026-10-25", "2026-10-26"], "2026-10-26", "2026-10-25"), 3);
-  assert.equal(streak(["2026-10-24", "2026-10-25"], "2026-10-26", "2026-10-25"), 2);
-  assert.equal(streak(["2026-10-20"], "2026-10-26", "2026-10-25"), 0);
 });
 
 test("full lesson flow: wrong, hint, wrong, solution, progress saved", () => {

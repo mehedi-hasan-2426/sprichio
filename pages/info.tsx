@@ -31,7 +31,7 @@ export default function Info() {
         <h2>Licences</h2>
         <p>Code: MIT. Course content: all rights reserved by the author. Details are in the LICENSE and NOTICE files in the source code.</p>
         <p>
-          <Link href="/">Back to Today</Link>
+          <Link href="/learn">Back to learning</Link>
         </p>
       </section>
     </Layout>

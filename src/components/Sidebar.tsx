@@ -1,24 +1,25 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { createContext, useContext, useState } from "react";
-import type { NavWeek } from "../lib/weeks.ts";
+import type { CourseNav, NavWeek } from "../lib/weeks.ts";
 import { sectionTitle, STAGES, weekTitle } from "../lib/weeks.ts";
 import { useProgress } from "../state/ProgressContext.tsx";
 import type { Progress } from "../lib/progress.ts";
 import { RoleIcon } from "./RoleIcon.tsx";
 
-export const CourseNavigation = createContext<NavWeek[]>([]);
+export const EMPTY_NAV: CourseNav = { base: "/woche", checkpoints: false, weeks: [] };
+export const CourseNavigation = createContext<CourseNav>(EMPTY_NAV);
 
 function topicPercent(progress: Progress, week: NavWeek): number {
   if (!week.total) return 0;
-  const prefix = `w${week.n}-`;
+  const prefix = `${week.id}-`;
   let done = 0;
   for (const [id, r] of Object.entries(progress.items)) if (id.startsWith(prefix) && (r.status === "solved" || r.status === "revealed")) done++;
   return Math.min(100, Math.round((done / week.total) * 100));
 }
 
 export function Sidebar() {
-  const navigation = useContext(CourseNavigation);
+  const { base, checkpoints, weeks: navigation } = useContext(CourseNavigation);
   const { progress } = useProgress();
   const { query, asPath } = useRouter();
   const [term, setTerm] = useState("");
@@ -51,7 +52,6 @@ export function Sidebar() {
         <label className="sr-only" htmlFor="course-search">Search lessons</label>
         <input id="course-search" type="search" placeholder="Search lessons" value={term} onChange={(e) => setTerm(e.target.value)} />
         <ul className="side-top">
-          {top("/einstufung", "Placement test", "placement")}
           {top("/plan", "Learning path", "path")}
         </ul>
         <div className="side-weeks">
@@ -69,7 +69,7 @@ export function Sidebar() {
             return (
               <li key={w.n} className={w.n === current ? "side-topic is-current" : "side-topic"}>
                 <div className="side-topic-row">
-                  <Link href={`/woche/${w.n}`} className="side-topic-link" aria-current={path === `/woche/${w.n}` ? "page" : undefined} onClick={() => setOpen(false)}>
+                  <Link href={`${base}/${w.n}`} className="side-topic-link" aria-current={path === `${base}/${w.n}` ? "page" : undefined} onClick={() => setOpen(false)}>
                     <span className="side-topic-title">{weekTitle(w.title).german}</span>
                     <span key={percent} className={percent ? "side-percent started" : "side-percent"}>{percent}%</span>
                   </Link>
@@ -82,7 +82,7 @@ export function Sidebar() {
                 {expanded ? (
                   <ul className="side-sections" id={listId}>
                     {w.sections.map((s) => {
-                      const href = `/woche/${w.n}/${s.id}`;
+                      const href = `${base}/${w.n}/${s.id}`;
                       return (
                         <li key={s.id}>
                           <Link href={href} className="side-item" aria-current={path === href ? "page" : undefined} onClick={() => setOpen(false)}>
@@ -98,7 +98,7 @@ export function Sidebar() {
               </li>
             );
           })}
-                  {q ? null : top(`/checkpoint/${stage.checkpoint}`, `Checkpoint ${stage.checkpoint}`, "other")}
+                  {q || !checkpoints ? null : top(`/checkpoint/${stage.checkpoint}`, `Checkpoint ${stage.checkpoint}`, "other")}
                 </ul>
               </section>
             );

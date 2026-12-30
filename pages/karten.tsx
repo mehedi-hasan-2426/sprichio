@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { protect } from "../src/server/protect.ts";
+import { levelOf, protect } from "../src/server/protect.ts";
 import { Layout } from "../src/components/Layout.tsx";
 import { loadCourse } from "../src/server/load.ts";
 import { KNOWLEDGE_DECKS } from "../src/content/knowledge.ts";
@@ -95,7 +95,7 @@ export default function Cards({ cards, decks }: Props) {
             <button type="button" onClick={start} disabled={due.length + fresh.length === 0}>
               Start
             </button>
-            {due.length + fresh.length === 0 ? <p className="muted">{unseen.length === 0 ? "You have started every card in this deck." : "All done for today. Well done!"}</p> : null}
+            {due.length + fresh.length === 0 ? <p className="muted">{unseen.length === 0 ? "You have started every card in this deck." : "All done for today."}</p> : null}
           </section>
           <section className="card">
             <h2>Decks</h2>
@@ -158,8 +158,8 @@ export default function Cards({ cards, decks }: Props) {
   );
 }
 
-export const getServerSideProps = protect<Props>(() => {
-  const topic = loadCourse().vocab.map(fromVocab);
+export const getServerSideProps = protect<Props>((context) => {
+  const topic = loadCourse(levelOf(context)).vocab.map(fromVocab);
   const knowledge = fromKnowledge(KNOWLEDGE_DECKS);
   const decks: DeckOption[] = [
     { id: TOPIC_DECK, title: "Topic vocabulary", total: topic.length },

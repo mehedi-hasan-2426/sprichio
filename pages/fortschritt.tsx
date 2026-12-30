@@ -4,6 +4,7 @@ import Link from "next/link";
 import { protect } from "../src/server/protect.ts";
 import { Layout } from "../src/components/Layout.tsx";
 import { loadCourse, weekSummaries } from "../src/server/load.ts";
+import { LEVELS } from "../src/lib/levels.ts";
 import type { WeekSummary } from "../src/lib/weeks.ts";
 import { emptyProgress, groupScore, parseImport, MAX_IMPORT_BYTES } from "../src/lib/progress.ts";
 import { CATEGORIES } from "../src/lib/tags.ts";
@@ -212,6 +213,6 @@ export default function ProgressPage({ weeks, grammar }: Props) {
 
 export const getServerSideProps = protect<Props>(() => {
   const course = loadCourse();
-  const grammar = (course.grammar ?? []).map(({ slug, title, level, items }) => ({ slug, title, level, ids: items.map((item) => item.id) }));
+  const grammar = LEVELS.filter((option) => option.available).flatMap(({ id }) => (loadCourse(id).grammar ?? []).map(({ slug, title, level, items }) => ({ slug, title, level, ids: items.map((item) => item.id) })));
   return { props: { weeks: weekSummaries(course), grammar } };
 });

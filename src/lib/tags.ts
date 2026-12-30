@@ -44,25 +44,3 @@ export interface Mistake {
   tag: Category;
   at: number;
 }
-
-export interface Suggestion {
-  tag: Category;
-  count: number;
-  info: CategoryInfo;
-}
-
-export const FOCUS_THRESHOLD = 3;
-const WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
-
-export function suggest(mistakes: Mistake[], now: number, limit = 2): Suggestion[] {
-  const counts = new Map<Category, number>();
-  for (const m of mistakes) {
-    if (now - m.at > WINDOW_MS) continue;
-    counts.set(m.tag, (counts.get(m.tag) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .filter(([, count]) => count >= FOCUS_THRESHOLD)
-    .sort((x, y) => y[1] - x[1])
-    .slice(0, limit)
-    .map(([tag, count]) => ({ tag, count, info: CATEGORIES[tag] }));
-}

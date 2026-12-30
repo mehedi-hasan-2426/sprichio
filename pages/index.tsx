@@ -4,8 +4,12 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import type { GetServerSideProps } from "next";
 import { authConfigured } from "../src/server/auth.ts";
+import { Character } from "../src/components/Characters.tsx";
 import { Logo } from "../src/components/Logo.tsx";
+import { sceneLayers } from "../src/components/Scenes.tsx";
 import { ThemeToggle } from "../src/components/ThemeToggle.tsx";
+
+const cafe = sceneLayers("cafe-table");
 
 interface Props {
   configured: boolean;
@@ -57,10 +61,10 @@ export default function Introduction({ configured, denied }: Props) {
           <div className="landing-hero-content">
             <h1 id="intro-title">Sprichio</h1>
             <p className="landing-offer" lang="de">Deutsch für deinen Alltag</p>
-            <p className="landing-lede">Find the words for your next conversation.</p>
+            <p className="landing-lede">Practise German grammar, vocabulary and everyday conversations, with explanations in English.</p>
             <div className="landing-actions">
               <button type="button" disabled={pending !== null} onClick={() => { void enter("guest"); }}>{pending === "guest" ? "Opening practice…" : "Start practising"}</button>
-              <button type="button" className="secondary" disabled={!configured || pending !== null} onClick={() => { void enter("google"); }}>{pending === "google" ? "Opening Google…" : "Google sign-in"}</button>
+              <button type="button" className="secondary" disabled={!configured || pending !== null} onClick={() => { void enter("google"); }}>{pending === "google" ? "Opening Google…" : "Sign in with Google"}</button>
             </div>
             <p className="landing-entry-note">No account needed. Guest progress stays in this browser.</p>
             {!configured ? <p className="landing-status">Google sign-in is unavailable here. Guest practice is available.</p> : null}
@@ -72,7 +76,15 @@ export default function Introduction({ configured, denied }: Props) {
         <section className="landing-practice landing-section" id="try-it" aria-labelledby="cafe-heading">
           <div className="landing-practice-context">
             <h2 id="cafe-heading" lang="de">Im Café</h2>
-            <p>Small words make a sentence yours.</p>
+            <p>Read the dialogue, then choose the missing word.</p>
+            <figure className="landing-scene talk-scene">
+              <svg viewBox="0 0 640 360" role="img" aria-label="Anna and Max at a café table">
+                {cafe.back}
+                <Character who="anna" mood="smile" talking={false} x={78} mirrored={false} />
+                <Character who="max" mood="smile" talking={false} x={378} mirrored />
+                {cafe.front}
+              </svg>
+            </figure>
             <p className="landing-dialogue" lang="de">„Was möchtest du trinken?“<br />„Einen Kaffee mit Milch, bitte.“</p>
             <p className="landing-translation">“What would you like to drink?”<br />“A coffee with milk, please.”</p>
           </div>
@@ -93,7 +105,7 @@ export default function Introduction({ configured, denied }: Props) {
           </div>
         </section>
         <section className="landing-path landing-section" aria-labelledby="practice-heading">
-          <h2 id="practice-heading" lang="de">Wörter finden. Sätze verstehen.</h2>
+          <h2 id="practice-heading" lang="de">Grammatik, Wörter und Gespräche</h2>
           <div className="landing-path-copy">
             <p>Practise grammar, build your vocabulary and work through everyday conversations. Read, write and return to the words that need another look.</p>
             <p>Choose a topic, pick up where you left off and take the next sentence at your own pace.</p>
@@ -101,11 +113,11 @@ export default function Introduction({ configured, denied }: Props) {
           </div>
         </section>
         <section className="landing-privacy landing-section" id="privacy" aria-labelledby="privacy-heading">
-          <h2 id="privacy-heading">Your learning stays yours</h2>
+          <h2 id="privacy-heading">Your privacy</h2>
           <div className="landing-privacy-copy">
             <p>As a guest, progress is saved only in this browser. Clearing browser data removes it; you can export a backup from the Progress page.</p>
             <p>Google sign-in is limited to approved accounts. Signed-in progress is stored privately. Guest work is never automatically uploaded or assigned to an account.</p>
-            <p>No advertising trackers. No account required to start practising.</p>
+            <p>No advertising trackers.</p>
           </div>
         </section>
       </main>

@@ -33,6 +33,15 @@ practise: forum posts, comments, blog posts, postcards, cards, advice and storie
 Only these format names were used. No prompt, text, picture or solution from either
 book is reproduced; every task and model text in `src/content/writing.ts` is new.
 
+## B1 task formats (29 December 2026)
+
+The free [telc Deutsch B1 practice test](https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/)
+was read to see which task types the exam uses: a long text with a/b/c questions, a
+letter with multiple-choice gaps (Sprachbausteine), an e-mail answering four points,
+a discussion of two opinions and planning something with a partner. Only these
+formats were used. Our texts, questions and model answers are new, the task lengths
+are practice targets, and telc has not reviewed or endorsed them.
+
 ## Content And Difficulty Contract
 
 Every weekly addition has ten vocabulary entries with English meanings, forms,
