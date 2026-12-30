@@ -22,6 +22,17 @@ npm run build            # build plus CSP scan of the generated HTML
 node scripts/test-server.mjs # production-route tests with synthetic sessions
 ```
 
+## Dependency updates
+
+[Renovate](../renovate.json) opens update PRs on Mondays before 06:00 (Europe/Berlin)
+for releases that are at least three days old. Next.js and React come in one PR,
+GitHub Actions in another. Security fixes ignore the schedule and the waiting time.
+Nothing merges by itself: check that the PR is green, then merge it.
+
+TypeScript stays below 6.1.0 because typescript-eslint does not support newer
+versions yet. Raise `allowedVersions` when its peer range allows it. Use npm 11 or
+newer to edit the lockfile; npm 10 drops the `libc` fields Linux installs need.
+
 ## Content pipeline
 
 1. The course is written as Markdown notes outside this repository.
