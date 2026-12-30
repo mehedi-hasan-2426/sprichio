@@ -398,6 +398,27 @@ test("B1 reading keeps text and questions together and explains answers from the
   await noHorizontalScroll(page);
 });
 
+test("topic rows are one large link and text links are not blue", async ({ page }) => {
+  await enterAsGuest(page);
+  await page.goto("/learn?level=b1");
+  const rows = page.locator(".topic-list a");
+  await expect(rows).toHaveCount(12);
+  for (const row of await rows.all()) expect((await row.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  for (const appearance of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.appearance = value; }, appearance);
+    expect(await rows.first().evaluate((element) => getComputedStyle(element).textDecorationLine)).toBe("none");
+    const footer = await page.getByRole("link", { name: "Privacy and licences" }).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { line: style.textDecorationLine, color: style.color, around: getComputedStyle(element.parentElement ?? element).color };
+    });
+    expect(footer.line).toBe("underline");
+    expect(footer.color).toBe(footer.around);
+  }
+  await noHorizontalScroll(page);
+  await rows.nth(8).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/stufe/b1/9");
+});
+
 test("flashcards page loads for guests", async ({ page }) => {
   await enterAsGuest(page);
   await page.goto("/karten");

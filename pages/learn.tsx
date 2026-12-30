@@ -56,13 +56,21 @@ export default function Learn({ level, base, weeks }: Props) {
       ) : null}
       <section className="card">
         <h2>Topics</h2>
-        <ol className="weeks">
+        <ol className="topic-list">
           {weeks.map((topic) => {
             const score = groupScore(progress, Object.values(topic.ids).flat());
+            const { german, english } = weekTitle(topic.title);
             return (
               <li key={topic.n}>
-                <Link href={`${base}/${topic.n}`}>{topic.title.replace(/^Topic \d+: /, "")}</Link>{" "}
-                <meter min={0} max={score.total || 1} value={score.done} aria-label={`Topic ${topic.n} done`} /> <span className="muted">{score.done}/{score.total}</span>
+                <Link href={`${base}/${topic.n}`} className="topic-row">
+                  <span className="topic-num">{topic.n}</span>
+                  <span className="topic-names">
+                    <span lang="de">{german}</span>
+                    {english ? <span className="muted">{english}</span> : null}
+                  </span>
+                  <meter min={0} max={score.total || 1} value={score.done} aria-label={`Topic ${topic.n} done`} />
+                  <span className="topic-count">{score.done}/{score.total}</span>
+                </Link>
               </li>
             );
           })}
