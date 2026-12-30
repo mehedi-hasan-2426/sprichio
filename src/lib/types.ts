@@ -12,7 +12,7 @@ export type Block =
   | { kind: "p"; text: Inline[] }
   | { kind: "list"; items: Inline[][]; checks?: boolean }
   | { kind: "table"; header: Inline[][]; rows: Inline[][][]; variant?: "vocabulary" }
-  | { kind: "quote"; lines: Inline[][] }
+  | { kind: "quote"; lines: Inline[][]; pair?: boolean }
   | { kind: "code"; text: string }
   | { kind: "item"; itemId: string };
 
@@ -70,6 +70,7 @@ export interface ScriptPart {
 export interface WritingTask {
   id: string;
   prompt: Inline[];
+  points?: string[];
   min: number;
   max: number;
   model: string;

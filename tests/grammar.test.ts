@@ -22,8 +22,8 @@ const bySlug = (slug: string) => {
 
 test("grammar catalogue has all requested topics and original graded practice", () => {
   assert.equal(a2.length, 30);
-  assert.equal(b1.length, 17);
-  assert.equal(topics.reduce((sum, topic) => sum + topic.items.length, 0), 705);
+  assert.equal(b1.length, 21);
+  assert.equal(topics.reduce((sum, topic) => sum + topic.items.length, 0), 765);
   assert.ok(a2.every((topic) => topic.level === "A2") && b1.every((topic) => topic.level === "B1"));
   const slugs = topics.map((topic) => topic.slug);
   assert.equal(new Set(slugs).size, slugs.length, "grammar slugs must be unique across levels");

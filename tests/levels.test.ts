@@ -7,6 +7,7 @@ import { LEVEL_CONTENT } from "../src/content/levels/index.ts";
 import { buildLevel } from "../src/content/levels/build.ts";
 import type { UnitSpec } from "../src/content/levels/build.ts";
 import { B1 } from "../src/content/levels/b1/index.ts";
+import { gradeItem } from "../src/lib/grade.ts";
 import { weekSummaries } from "../src/server/load.ts";
 
 const generated = (file: string) => JSON.parse(readFileSync(new URL(`../content/generated/${file}`, import.meta.url), "utf8")) as Course;
@@ -61,11 +62,50 @@ test("B1 has 12 topics with every skill, unique b1 ids and complete vocabulary",
   const first = choices.filter((entry) => entry.options?.[0]?.key === entry.correct).length;
   assert.ok(first < choices.length / 2, `${first} of ${choices.length} B1 choice items show the answer first`);
   const grammar = new Set((b1.grammar ?? []).map((topic) => topic.slug));
-  assert.equal(grammar.size, 17);
+  assert.equal(grammar.size, 21);
   assert.ok(b1.docs.some((doc) => doc.slug === "grammatik"));
   for (const unit of b1.weeks) assert.ok(unit.grammarLinks?.length && unit.grammarLinks.every((link) => grammar.has(link.slug)), `${unit.id} grammar links`);
 });
 
+test("B1 practice keeps saved exercise IDs and gives every topic exam-length tasks", () => {
+  const { weeks } = generated("b1.json");
+  const originals: Record<string, number[]> = { d: [3], g1: [4, 5], g2: [4], r: [6], l: [4], q: [6] };
+  for (const unit of weeks) {
+    const items = Object.values(unit.items);
+    const group = (name: string) => items.filter((entry) => entry.group === name);
+    for (const [name, sizes] of Object.entries(originals)) assert.ok(sizes.includes(group(name.toUpperCase()).length), `${unit.id} ${name}`);
+    assert.equal(group("S").length, 5, unit.id);
+    assert.equal(group("W").length, 6, unit.id);
+    assert.equal(group("B").length, 8, unit.id);
+    assert.equal(group("T").length, 5, unit.id);
+    const texts = unit.sections.find((section) => section.role === "reading")?.blocks.flatMap((block) => (block.kind === "quote" ? [block.lines.flat().map((segment) => segment.t).join(" ")] : [])) ?? [];
+    assert.equal(texts.length, 2, unit.id);
+    assert.ok((texts[1]?.split(/\s+/).length ?? 0) >= 170, `${unit.id} long text`);
+    assert.equal(unit.writing.length, 3, unit.id);
+    assert.ok(unit.writing.every((task) => (task.points?.length ?? 0) >= 3), unit.id);
+  }
+});
+
+test("B1 answers accept their own key and new multiple-choice keys follow no fixed order", () => {
+  const items = generated("b1.json").weeks.flatMap((unit) => Object.values(unit.items));
+  for (const entry of items) {
+    for (const answer of entry.answers) assert.ok(gradeItem(entry, answer).ok, entry.id);
+  }
+  const keys = items.filter((entry) => entry.group === "B" || entry.group === "T").map((entry) => entry.options?.findIndex((option) => option.key === entry.correct) ?? -1);
+  for (const position of [0, 1, 2]) {
+    const share = keys.filter((key) => key === position).length / keys.length;
+    assert.ok(share > 0.2 && share < 0.47, `position ${position}: ${share}`);
+  }
+});
+
+test("a gap text or reading answer without support in the text fails the build", () => {
+  const [unit] = B1.units as [UnitSpec];
+  const practice = unit.practice as NonNullable<UnitSpec["practice"]>;
+  const build = (change: Partial<typeof practice>) => () => buildLevel({ id: "zz", rubric: B1.rubric, units: [{ ...unit, related: [], practice: { ...practice, ...change } }] });
+  assert.doesNotThrow(build({}));
+  assert.throws(build({ cloze: { ...practice.cloze, gaps: practice.cloze.gaps.slice(1) } }), /gaps in the text/);
+  assert.throws(build({ reading: { ...practice.reading, text: ["Ein anderer Text."] } }), /evidence not in the text/);
+});
 test("A2 ids and the learning path are unchanged by the level setup", () => {
   const a2 = generated("course.json");
   assert.ok(a2.weeks.every((unit, k) => unit.id === `w${k + 1}`));

@@ -13,6 +13,19 @@ export interface Exercise {
   tasks: Task[];
 }
 
+export type Gap = [correct: string, wrong: string, wrong: string, why: string];
+export type EvidenceTask = [prompt: string, correct: string, wrong: string, wrong: string, evidence: string];
+export type WritingSpec = { prompt: string; points: string[]; min: number; max: number; model: string };
+
+export interface Practice {
+  sentences: Exercise;
+  cloze: { title: string; text: string[]; gaps: Gap[] };
+  words: Task[];
+  reading: { title: string; text: string[]; tasks: EvidenceTask[] };
+  speaking: { title: string; task: string; taskEn: string; points: string[]; phrases: [de: string, en: string][]; model: string[] };
+  writing: WritingSpec[];
+}
+
 export interface UnitSpec {
   title: string;
   en: string;
@@ -25,7 +38,8 @@ export interface UnitSpec {
   exercises: Exercise[];
   reading: { title: string; text: string[]; tasks: Task[] };
   speaking: { task: string; phrases: [de: string, en: string][]; model: string[] };
-  writing: { prompt: string; points: string[]; min: number; max: number; model: string }[];
+  writing: WritingSpec[];
+  practice?: Practice;
   quiz: Exercise;
   shortDay: string;
 }
@@ -47,7 +61,16 @@ const text = (t: string): Inline[] => [{ t }];
 const p = (t: string): Block => ({ kind: "p", text: text(t) });
 const h = (t: string): Block => ({ kind: "h", text: text(t) });
 const words = (value: string) => value.trim().split(/\s+/).length;
-const spin = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+const spin = (id: string) => [...id].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 8;
+const table = (rows: [string, string][]): Block => ({ kind: "table", header: ["Deutsch", "English"].map(text), rows: rows.map(([de, en]) => [text(de), text(en)]) });
+const list = (items: string[]): Block => ({ kind: "list", items: items.map(text) });
+const passage = (lines: Inline[][], pair: boolean): Block => ({ kind: "quote", lines, ...(pair ? { pair } : {}) });
+
+function clozeLines({ title, text: lines, gaps }: Practice["cloze"]): Inline[][] {
+  const numbers = [...lines.join(" ").matchAll(/\{(\d+)\}/g)].map((match) => Number(match[1]));
+  if (numbers.length !== gaps.length || numbers.some((number, k) => number !== k + 1)) throw new Error(`${title}: gaps in the text and answers differ`);
+  return lines.map((line) => line.split(/(\{\d+\})/).filter(Boolean).map((part) => (/^\{\d+\}$/.test(part) ? { t: `(${part.slice(1, -1)}) ____`, b: true } : { t: part })));
+}
 
 function item(id: string, n: number, group: string, task: Task, tag: Category, hint: string, rule: string): Item {
   const [prompt, answer, correct] = task;
@@ -65,11 +88,19 @@ function item(id: string, n: number, group: string, task: Task, tag: Category, h
   return { id, n, group, prompt, kind: "text", blanks, capStart: blanks === 0 || prompt.startsWith("___"), answers, display: answer.split("|")[0] ?? answer, tag, hint, rule };
 }
 
+function gapPrompt(lines: string[], n: number): string {
+  const [before = "", after = ""] = (lines.find((line) => line.includes(`{${n}}`)) ?? "").split(`{${n}}`);
+  const left = (before.split(/\{\d+\}/).pop() ?? "").trim().split(/\s+/).slice(-3).join(" ").replace(/^[.,!?]\s+/, "");
+  const right = (after.split(/\{\d+\}/)[0] ?? "").split(/\s+/).slice(0, 4).join(" ").trimEnd();
+  return `${left ? `… ${left} ` : ""}____${after.startsWith(" ") ? " " : ""}${right.trimStart()}${/[.!?]$/.test(right) ? "" : " …"}`;
+}
+
 export function buildUnit(level: string, n: number, spec: UnitSpec): { unit: Unit; vocab: VocabEntry[] } {
   const id = `${level}-${n}`;
   const items: Record<string, Item> = {};
-  const add = (group: string, tasks: Task[], tag: Category, hint: string, rule: string): Block[] =>
-    tasks.map((task, k) => {
+  const add = (group: string, tasks: Task[], tag: Category, hint: string, rule: string, offset = 0): Block[] =>
+    tasks.map((task, index) => {
+      const k = index + offset;
       const entry = item(`${id}-${group.toLowerCase()}-${k + 1}`, k + 1, group, task, tag, hint, rule);
       if (items[entry.id]) throw new Error(`${entry.id}: duplicate id`);
       items[entry.id] = entry;
@@ -80,22 +111,34 @@ export function buildUnit(level: string, n: number, spec: UnitSpec): { unit: Uni
     const noun = de.match(/^(der|die|das) (.+)$/);
     return { id: `${id}-v${k + 1}`, week: n, term: de, forms, example, meaning: en, exampleEn, ...(noun ? { article: noun[1] as "der" | "die" | "das", noun: noun[2], ...(forms.startsWith("die ") ? { plural: forms.slice(4) } : {}) } : {}) };
   });
+  const extra = spec.practice;
+  const gaps = extra?.cloze.gaps.flatMap(([correct, wrong, other, why], k) => add("B", [[gapPrompt(extra.cloze.text, k + 1), [correct, wrong, other], 0]], "VP", "Read the whole sentence, then look at the words before and after the gap.", why, k)) ?? [];
+  const longReading = extra?.reading.tasks.flatMap(([prompt, correct, wrong, other, evidence], k) => {
+    if (!extra.reading.text.join(" ").includes(evidence)) throw new Error(`${id}: evidence not in the text: ${evidence}`);
+    return add("T", [[prompt, [correct, wrong, other], 0]], "WS", "The text says it in other words. Read the matching paragraph again.", `Text: „${evidence}“`, k);
+  }) ?? [];
   const recall: Task[] = spec.words.slice(0, 6).map(([de, en]) => [`*${en}* → ___`, de.replace(/·/g, "")]);
-  const writing = spec.writing.map((task, k) => {
+  const writing = [...spec.writing, ...(extra?.writing ?? [])].map((task, k) => {
     const count = words(task.model);
     if (count < task.min || count > task.max + 10) throw new Error(`${id}: writing model ${k + 1} has ${count} words`);
-    return { id: `${id}-wr-${k + 1}`, prompt: [...text(`${task.prompt} (${task.min}–${task.max} Wörter)`), ...task.points.map((point) => ({ t: ` · ${point}` }))], min: task.min, max: task.max, model: task.model };
+    return { id: `${id}-wr-${k + 1}`, prompt: text(`${task.prompt}. Schreib ${task.min}–${task.max} Wörter und geh auf alle Punkte ein:`), points: task.points, min: task.min, max: task.max, model: task.model };
   });
   const section = (sid: string, title: string, role: SectionRole, blocks: Block[]): Section => ({ id: sid, title, role, blocks });
   const sections: Section[] = [
     section("gespraech", "Conversation", "dialogue", [h("Did you understand?"), ...add("D", spec.checks, "WS", "Read the conversation again.", "Look for names, times and reasons.")]),
     section("wortschatz", "Vocabulary", "vocab", [{ kind: "table", variant: "vocabulary", header: ["Deutsch", "English meaning", "Forms / plural", "Example / translation"].map(text), rows: spec.words.map(([de, en, forms, example, exampleEn]) => [text(de), text(en), text(forms), text(`${example}\n${exampleEn}`)]) }]),
     section("grammatik", "Grammar", "grammar", []),
-    section("uebungen", "Grammar practice", "exercises", spec.exercises.flatMap((exercise, k) => [h(exercise.title), ...add(`G${k + 1}`, exercise.tasks, exercise.tag, exercise.hint, exercise.rule)])),
-    section("abrufen", "Word recall", "retrieval", [p("Write the German word without looking. Nouns with der, die or das."), ...add("R", recall, "WS", "Check the vocabulary list, then try again tomorrow.", "Nouns always with their article.")]),
-    section("lesen", "Reading", "reading", [h(spec.reading.title), { kind: "quote", lines: spec.reading.text.map(text) }, h("Questions"), ...add("L", spec.reading.tasks, "WS", "Find the sentence in the text that answers the question.", "Read the question first, then the text.")]),
+    section("uebungen", "Grammar practice", "exercises", spec.exercises.flatMap((exercise, k) => [h(exercise.title), ...add(`G${k + 1}`, exercise.tasks, exercise.tag, exercise.hint, exercise.rule)]).concat(extra ? [
+      h(extra.sentences.title), ...add("S", extra.sentences.tasks, extra.sentences.tag, extra.sentences.hint, extra.sentences.rule),
+      h(`Sprachbausteine: ${extra.cloze.title}`), passage(clozeLines(extra.cloze), true), p("Which word fits each gap?"), ...gaps,
+    ] : [])),
+    section("abrufen", "Word recall", "retrieval", [p("Write the German word without looking. Nouns with der, die or das."), ...add("R", recall, "WS", "Check the vocabulary list, then try again tomorrow.", "Nouns always with their article."), ...(extra ? [h("Words in context"), p("Write the missing word. Check its ending."), ...add("W", extra.words, "WS", "Look at the English word in brackets, then find it in the vocabulary list.", "Check the ending: plural, case or verb form.")] : [])]),
+    section("lesen", "Reading", "reading", [h(spec.reading.title), passage(spec.reading.text.map(text), Boolean(extra)), extra ? p("Aufgaben") : h("Questions"), ...add("L", spec.reading.tasks, "WS", "Find the sentence in the text that answers the question.", "Read the question first, then the text."), ...(extra ? [h(extra.reading.title), passage(extra.reading.text.map(text), true), p("Aufgaben"), ...longReading] : [])]),
     section("hoeren", "Listening", "listening", []),
-    section("sprechen", "Speaking", "speaking", [p(spec.speaking.task), { kind: "table", header: ["Deutsch", "English"].map(text), rows: spec.speaking.phrases.map(([de, en]) => [text(de), text(en)]) }, p("Speak for about one minute, record yourself and rate your answer.")]),
+    section("sprechen", "Speaking", "speaking", [
+      ...(extra ? [h("Talk about yourself")] : []), p(spec.speaking.task), table(spec.speaking.phrases), p("Speak for about one minute, record yourself and rate your answer."),
+      ...(extra ? [h(extra.speaking.title), p(extra.speaking.task), p(extra.speaking.taskEn), list(extra.speaking.points), table(extra.speaking.phrases)] : []),
+    ]),
     section("schreiben", "Writing", "writing", [p("Write the text, submit it and compare it with the model text.")]),
     section("quiz", "Review quiz", "quiz", [p("Mixed review of this topic."), ...add("Q", spec.quiz.tasks, spec.quiz.tag, spec.quiz.hint, spec.quiz.rule)]),
   ];
@@ -107,7 +150,7 @@ export function buildUnit(level: string, n: number, spec: UnitSpec): { unit: Uni
     items,
     script: [],
     writing,
-    notes: { speaking: spec.speaking.model.map(p) },
+    notes: { speaking: extra ? [h("Talk about yourself"), ...spec.speaking.model.map(p), h(extra.speaking.title), ...extra.speaking.model.map(p)] : spec.speaking.model.map(p) },
     shortDay: text(spec.shortDay),
     grammarLesson: spec.grammar,
     dialogue: spec.dialogue,

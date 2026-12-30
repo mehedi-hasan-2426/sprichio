@@ -56,8 +56,13 @@ node scripts/test-server.mjs # production-route tests with synthetic sessions
    `content/generated/<id>.json` with the same sections as A2 and fails on a
    wrong answer option, a gap count mismatch or a model text outside its word
    range. B1 has 12 original topics with 30 words each (extra words in
-   `src/content/levels/b1/words.ts`) and 17 grammar topics in
+   `src/content/levels/b1/words.ts`) and 21 grammar topics in
    `src/content/levels/b1/grammar-*.ts`; listening and checkpoints are not built yet.
+   `src/content/levels/b1/practice-*.ts` adds sentence building (IDs `-s-`), a gap
+   text (`-b-`), words in context (`-w-`) and a long reading (`-t-`) to every topic.
+   In gap texts and long readings the correct option comes first in the source and
+   is shuffled per ID. The build fails if a gap has no answer or if the quoted
+   evidence for a reading answer is not in the text.
    Lassen and the passive moved from the A2 list to B1 with their exercise IDs
    unchanged, so saved answers still count. `/material/grammatik` asks for a level
    first; `?level=a2` or `?level=b1` opens that level's topics.
