@@ -20,7 +20,7 @@ export interface TopicProps {
   title: string;
   intro: Unit["intro"];
   shortDay: Unit["shortDay"];
-  lessons: { id: string; title: string; role: string; itemIds: string[] }[];
+  lessons: { id: string; title: string; role: string; itemIds: string[]; writingIds: string[] }[];
   checkpoint: number | null;
   prev: Neighbour | null;
   next: Neighbour | null;
@@ -46,6 +46,8 @@ export function TopicPage({ label, base, n, title, intro, shortDay, lessons, che
         {lessons.map((l, k) => {
           const s = groupScore(progress, l.itemIds);
           const soon = l.role === "listening";
+          const texts = l.writingIds.length;
+          const written = ready ? l.writingIds.filter((id) => progress.writing[id]?.submitted === true).length : 0;
           return (
             <li key={l.id}>
               <Link href={`${base}/${n}/${l.id}`} className={soon ? "lesson soon-card" : "lesson"}>
@@ -54,7 +56,7 @@ export function TopicPage({ label, base, n, title, intro, shortDay, lessons, che
                   {ROLE_LABEL[l.role] && ROLE_LABEL[l.role] !== sectionTitle(l.title) ? <span className="lesson-role">{ROLE_LABEL[l.role]}</span> : null}
                   <span className="lesson-title">{sectionTitle(l.title)}</span>
                   <span className="lesson-meta">
-                    {soon ? "Coming soon" : s.total ? (ready ? `${s.done} of ${s.total} exercises done` : `${s.total} exercises`) : "Read and practise"}
+                    {soon ? "Coming soon" : s.total ? (ready ? `${s.done} of ${s.total} exercises done` : `${s.total} exercises`) : texts ? `${written} of ${texts} texts written` : "Read and practise"}
                   </span>
                 </span>
                 {!soon && s.total ? (

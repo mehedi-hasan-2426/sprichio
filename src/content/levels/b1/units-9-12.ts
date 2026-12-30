@@ -138,7 +138,7 @@ export const UNITS_9_12: UnitSpec[] = [
       visuals: [{ kind: "table", title: "Konjunktiv II for advice and wishes", head: ["", "sollen", "können", "haben", "sein", "werden"], rows: [["ich", "sollte", "könnte", "hätte", "wäre", "würde"], ["du", "solltest", "könntest", "hättest", "wärst", "würdest"], ["er/sie/es", "sollte", "könnte", "hätte", "wäre", "würde"], ["wir", "sollten", "könnten", "hätten", "wären", "würden"], ["Sie", "sollten", "könnten", "hätten", "wären", "würden"]] }],
       points: [
         { title: "Giving advice", text: "Use *sollte* or *könnte* + infinitive to give friendly advice. *An deiner Stelle würde ich …* means \"If I were you, I would …\".", examples: [["Du *solltest* mehr Wasser trinken.", "You should drink more water."], ["Sie *könnten* zu Fuß zur Arbeit gehen.", "You could walk to work."], ["An deiner Stelle *würde* ich zum Arzt *gehen*.", "If I were you, I'd go to the doctor."]] },
-        { title: "Wishes", text: "With *hätte, wäre* and *würde* you talk about things that are not real now. *gern* turns them into wishes.", examples: [["Ich *hätte* gern mehr Zeit für Sport.", "I'd like to have more time for sport."], ["Es *wäre* schön, wenn du mitkommst.", "It would be nice if you came along."]] },
+        { title: "Wishes", text: "With *hätte, wäre* and *würde* you talk about things that are not real now. *gern* turns them into wishes.", examples: [["Ich *hätte* gern mehr Zeit für Sport.", "I'd like to have more time for sport."], ["Es *wäre* schön, wenn du mitkommen *könntest*.", "It would be nice if you could come along."]] },
       ],
       traps: [
         ["Du solltest zu gehen ins Bett.", "Du solltest ins Bett gehen.", "After sollte the infinitive goes to the end, without zu."],
@@ -156,7 +156,7 @@ export const UNITS_9_12: UnitSpec[] = [
       ] },
       { title: "hätte, wäre or würde?", tag: "VF", hint: "haben → hätte · sein → wäre · most other verbs → würde + infinitive.", rule: "Ich hätte gern … · Das wäre schön. · Ich würde gern …", tasks: [
         ["Ich ___ gern einen Termin am Montag. (haben)", "hätte"],
-        ["Es ___ besser, wenn du dich ausruhst. (sein)", "wäre"],
+        ["Es ___ besser, wenn du dich ausruhen würdest. (sein)", "wäre"],
         ["An deiner Stelle ___ ich weniger Kaffee trinken. (werden)", "würde"],
         ["___ Sie mir bitte ein Rezept geben? (können)", "Könnten"],
       ] },
@@ -178,7 +178,7 @@ export const UNITS_9_12: UnitSpec[] = [
     speaking: {
       task: "Give advice: A friend sleeps badly and is always tired. What should they do? Give at least three tips and explain them.",
       phrases: [["Du solltest …", "You should …"], ["Du könntest auch …", "You could also …"], ["An deiner Stelle würde ich …", "If I were you, I would …"], ["Es wäre gut, wenn …", "It would be good if …"], ["Das hilft, weil …", "That helps because …"]],
-      model: ["Example: Du solltest jeden Abend zur gleichen Zeit ins Bett gehen. Du könntest auch eine Stunde vorher das Handy ausschalten, weil das Licht wach macht. An deiner Stelle würde ich am Nachmittag keinen Kaffee mehr trinken. Es wäre auch gut, wenn du tagsüber mehr spazieren gehst."],
+      model: ["Example: Du solltest jeden Abend zur gleichen Zeit ins Bett gehen. Du könntest auch eine Stunde vorher das Handy ausschalten, weil das Licht wach macht. An deiner Stelle würde ich am Nachmittag keinen Kaffee mehr trinken. Es wäre auch gut, wenn du tagsüber mehr spazieren gehen würdest."],
     },
     writing: [{
       prompt: "Du bist krank und kannst morgen nicht zum Deutschkurs kommen. Schreib eine E-Mail an deine Kursleiterin, Frau Brandt", min: 60, max: 80,

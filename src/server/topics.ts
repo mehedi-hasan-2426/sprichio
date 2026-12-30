@@ -27,6 +27,7 @@ export function topicProps(level: unknown, n: unknown): GetServerSidePropsResult
     title: s.title,
     role: s.role,
     itemIds: s.role === "listening" ? [] : s.blocks.flatMap((b) => (b.kind === "item" ? [b.itemId] : [])),
+    writingIds: s.role === "writing" ? unit.writing.map((task) => task.id) : [],
   }));
   const next = rest.n < course.weeks.length ? topic(rest.n + 1) : last ? { href: `/checkpoint/${last}`, label: `Checkpoint ${last}` } : null;
   return { props: { ...rest, title: unit.title, intro: unit.intro, shortDay: unit.shortDay, lessons, prev: rest.n > 1 ? topic(rest.n - 1) : null, next } };
